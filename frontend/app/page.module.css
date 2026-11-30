@@ -1,0 +1,738 @@
+.page {
+  position: relative;
+  background: #fff;
+  min-height: 100vh;
+  padding-bottom: 96px;
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 128px;
+  background: #fff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 49px 40px 0 30px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 0;
+  width: 238px;
+}
+
+.logoMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+}
+
+.logoMark img {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.logoText {
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.5px;
+  color: #13653f;
+  white-space: nowrap;
+}
+
+.headerActions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.loginButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 40px;
+  border-radius: 12px;
+  background: #0e682f;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* ---------- Main ---------- */
+.main {
+  width: 100%;
+  max-width: 1361px;
+  margin: 0 auto;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 80px 0 77px;
+}
+
+.heroFlareTop {
+  position: absolute;
+  top: -160px;
+  left: calc(50% + 0.5px);
+  transform: translateX(-50%);
+  width: 760px;
+  max-width: 100%;
+  height: 520px;
+  background: linear-gradient(
+    to bottom,
+    rgba(209, 250, 229, 0.7),
+    rgba(240, 253, 250, 0.4) 50%,
+    rgba(240, 253, 250, 0)
+  );
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.heroFlareLeft {
+  position: absolute;
+  top: 18.69%;
+  bottom: 49.98%;
+  left: -168px;
+  width: 384px;
+  background: rgba(209, 250, 229, 0.5);
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.heroText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 929px;
+  margin: 0 auto;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.heroTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 500;
+  color: #0e682f;
+}
+
+.heroTitleSmall {
+  font-size: clamp(32px, 5vw, 60px);
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.heroTitleLarge {
+  font-size: clamp(40px, 7vw, 96px);
+  line-height: 1.1667;
+  letter-spacing: -1.5px;
+}
+
+.heroDescription {
+  max-width: 672px;
+  padding-top: 20px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  color: #475569;
+}
+
+.mapCanvas {
+  position: relative;
+  width: calc(100% - 128px);
+  max-width: 1233px;
+  margin: 40px auto 0;
+  padding: 15px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 32px;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.mapFrame {
+  position: relative;
+  height: 520px;
+  background: #eaf2f8;
+  border-radius: 24px;
+}
+
+.mapClip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.topographic {
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+}
+
+.topographicInner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.topographicImage {
+  position: absolute;
+  top: -57.88%;
+  left: 0;
+  width: 100%;
+  height: 215.77%;
+  max-width: none;
+}
+
+.mapFrameImage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pinRed {
+  inset: 60.65% 69.38% 36.66% 29.38%;
+}
+
+.pinBlue {
+  inset: 68.65% 61.38% 28.65% 37.38%;
+}
+
+.pinDot {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+}
+
+.pinHalo {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.pinRed .pinDot {
+  background: #e11d48;
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.6);
+}
+
+.pinRed .pinHalo {
+  top: -9px;
+  left: -9px;
+  width: 32px;
+  height: 32px;
+  background: rgba(251, 113, 133, 0.4);
+}
+
+.pinBlue .pinDot {
+  background: #0284c7;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.6);
+}
+
+.pinBlue .pinHalo {
+  top: -13px;
+  left: -13px;
+  width: 40px;
+  height: 40px;
+  background: rgba(56, 189, 248, 0.4);
+}
+
+/* ---------- How it works ---------- */
+.howSection {
+  margin-top: 29px;
+  padding: 24px 0 74px;
+  background: #fff;
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.howInner {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.howHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 48px;
+}
+
+.howTitle {
+  padding-top: 4px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 40px;
+  color: #0f172a;
+}
+
+.howSubtitle {
+  max-width: 576px;
+  padding-top: 8px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #475569;
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 347px));
+  justify-content: center;
+  gap: 24px;
+}
+
+.stepCard {
+  display: flex;
+  flex-direction: column;
+  min-height: 213px;
+  padding: 25px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.stepTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+
+.stepNumber {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.stepNumberGreen {
+  color: #13653f;
+}
+
+.stepNumberBlue {
+  color: #0369a1;
+}
+
+.stepIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 1px;
+  border-radius: 9999px;
+  border: 1px solid;
+}
+
+.stepIcon img {
+  display: block;
+}
+
+.stepIconGreen {
+  background: #ecfdf5;
+  border-color: #d1fae5;
+}
+
+.stepIconBlue {
+  background: #f0f9ff;
+  border-color: #e0f2fe;
+}
+
+.stepTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #0f172a;
+}
+
+.stepDescription {
+  padding-top: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #475569;
+}
+
+/* ---------- Public guide ---------- */
+.guideSection {
+  width: calc(100% - 128px);
+  max-width: 1233px;
+  margin: 2px auto 0;
+  padding: 20px 32px 106px;
+  background: #f0fdf4;
+}
+
+.guideInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 1129px;
+  margin: 0 auto;
+}
+
+.guideHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 672px;
+}
+
+.guideTitle {
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.7px;
+  color: #0b1c30;
+}
+
+.guideSubtitle {
+  padding-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #3f493f;
+}
+
+.guideGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.guideCard {
+  display: flex;
+  flex-direction: column;
+  min-height: 166px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.guideCardOne {
+  width: 266px;
+}
+
+.guideCardTwo {
+  width: 389px;
+}
+
+.guideCardThree {
+  width: 319px;
+}
+
+.guideNumber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: 9999px;
+  background: #dce9ff;
+  color: #00652c;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.guideCardTitle {
+  padding-bottom: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: #0b1c30;
+}
+
+.guideCardText {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #3f493f;
+}
+
+.helpBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1023px;
+  margin-top: -20px;
+  padding: 16px 32px 16px 16px;
+  background: #fff;
+  border: 1px solid #0e682f;
+  border-radius: 12px;
+}
+
+.helpInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.helpTitle {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: #0b1c30;
+}
+
+.helpText {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #3f493f;
+}
+
+.helpLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.helpLink {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #dce9ff;
+  color: #0b1c30;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.24px;
+  white-space: nowrap;
+}
+
+/* ---------- CTA ---------- */
+.cta {
+  margin-top: 121px;
+  padding: 0 69px 0 64px;
+}
+
+.ctaCard {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 1237px;
+  margin: 0 auto;
+  padding: 56px;
+  background: #13653f;
+  border-radius: 36px;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.ctaGlow {
+  position: absolute;
+  right: -96px;
+  bottom: -96px;
+  width: 384px;
+  height: 384px;
+  border-radius: 9999px;
+  background: rgba(52, 211, 153, 0.2);
+  filter: blur(32px);
+  pointer-events: none;
+}
+
+.ctaContent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.ctaText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 566px;
+  max-width: 576px;
+}
+
+.ctaBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #d1fae5;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ctaTitle {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: -0.9px;
+  color: #fff;
+}
+
+.ctaDescription {
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: rgba(209, 250, 229, 0.9);
+}
+
+.ctaActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.ctaPrimary {
+  padding: 14px 24px;
+  background: #fff;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  color: #13653f;
+  font-weight: 700;
+}
+
+.ctaSecondary {
+  padding: 15px 25px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ctaPrimary img,
+.ctaSecondary img {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .stepGrid {
+    grid-template-columns: minmax(0, 347px);
+  }
+
+  .ctaContent {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ctaText {
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .header {
+    padding: 24px 16px 0;
+    height: auto;
+    min-height: 96px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo {
+    width: auto;
+  }
+
+  .mapCanvas,
+  .guideSection {
+    width: calc(100% - 32px);
+  }
+
+  .guideSection {
+    padding-inline: 16px;
+  }
+
+  .mapFrame {
+    height: 360px;
+  }
+
+  .cta {
+    padding: 0 16px;
+  }
+
+  .ctaCard {
+    padding: 32px 24px;
+  }
+
+  .ctaTitle {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .ctaActions {
+    flex-wrap: wrap;
+  }
+
+  .ctaBadge {
+    white-space: normal;
+  }
+}
