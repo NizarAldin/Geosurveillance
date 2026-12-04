@@ -105,9 +105,9 @@
   gap: 16px;
   padding: 21px;
   background: #fff;
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: 16px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  box-shadow: 2px 4px 12px rgba(93, 121, 133, 0.1);
 }
 
 .cardHead {
@@ -195,15 +195,16 @@
 .open {
   display: block;
   flex: 1;
-  padding: 11px 10px;
-  border: 1px solid #059669;
-  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid #13653f;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
-  color: #047857;
+  color: #13653f;
   text-decoration: none;
+  transition: background-color 0.15s;
 }
 
 .open:hover {
@@ -240,7 +241,7 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 8px;
-  background: #059669;
+  background: #13653f;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -249,7 +250,7 @@
 }
 
 .createBtn:hover {
-  background: #047857;
+  background: #0e4f31;
 }
 
 .badges {

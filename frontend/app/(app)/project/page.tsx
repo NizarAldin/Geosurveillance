@@ -119,7 +119,7 @@ export default async function ProjectListPage({
 
               <div className={styles.cardActions}>
                 <Link href={`/project/${project.id}`} className={styles.open}>
-                  Kelola Proyek
+                  Lihat Proyek
                 </Link>
                 {project.status === "terbit" ? (
                   <Link

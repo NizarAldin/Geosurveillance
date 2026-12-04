@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import GeoMap from "../../../_components/GeoMap";
@@ -23,13 +23,6 @@ const JENIS_SUGGESTIONS: Record<Kategori, string[]> = {
   penyakit: ["DBD", "ISPA", "Malaria", "Campak", "Diare", "TBC"],
   bencana: ["Banjir", "Tanah Longsor", "Gempa Bumi", "Karhutla", "Angin Puting Beliung"],
 };
-
-const STEPS = [
-  { num: 1, label: "Profil Proyek", hint: "Nama & deskripsi" },
-  { num: 2, label: "Design Lokasi", hint: "Kategori, wilayah & peta" },
-  { num: 3, label: "Data Kasus", hint: "Upload CSV / input titik" },
-  { num: 4, label: "Resume & Terbit", hint: "Cek & publikasikan" },
-] as const;
 
 type Props = {
   initialProject?: ProjectResponse | null;
@@ -309,161 +302,166 @@ export default function ProjectWizard({
     URL.revokeObjectURL(url);
   }
 
+  useEffect(() => {
+    const emitState = () => {
+      window.dispatchEvent(
+        new CustomEvent("geosurv:wizard-state", {
+          detail: { step, hasProject: Boolean(project), isPending },
+        }),
+      );
+    };
+    emitState();
+
+    const onGoto = (e: Event) => {
+      const targetStep = (e as CustomEvent<{ step: number }>).detail?.step;
+      if (!targetStep || isPending) return;
+      if (targetStep > 1 && !project) return;
+      clearMessages();
+      if (targetStep === 4 && project) {
+        goToStep4();
+      } else {
+        setStep(targetStep);
+      }
+    };
+
+    window.addEventListener("geosurv:wizard-sync", emitState);
+    window.addEventListener("geosurv:wizard-goto", onGoto);
+    return () => {
+      window.removeEventListener("geosurv:wizard-sync", emitState);
+      window.removeEventListener("geosurv:wizard-goto", onGoto);
+    };
+  });
+
   return (
     <div className={styles.page}>
       <Link href="/project" className={styles.backLink}>
         ← Kembali ke Manajemen Proyek
       </Link>
 
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>
-            {project ? `Setup Proyek: ${project.nama}` : "Buat Proyek Surveilans Baru"}
-          </h1>
-          <p className={styles.subtitle}>
-            Lengkapi 4 langkah berikut untuk memetakan wilayah dan menerbitkan data ke peta publik.
-          </p>
-        </div>
-      </div>
-
-      {/* Stepper */}
-      <nav className={styles.stepper} aria-label="Langkah pembuatan proyek">
-        {STEPS.map((s) => {
-          const disabled = s.num > 1 && !project;
-          const active = step === s.num;
-          const done = step > s.num;
-          return (
-            <button
-              key={s.num}
-              type="button"
-              disabled={disabled || isPending}
-              onClick={() => {
-                clearMessages();
-                if (s.num === 4 && project) {
-                  goToStep4();
-                } else {
-                  setStep(s.num);
-                }
-              }}
-              className={`${styles.stepBtn} ${active ? styles.stepActive : ""} ${done ? styles.stepDone : ""}`}
-            >
-              <span className={styles.stepNum}>{done ? "✓" : s.num}</span>
-              <span>
-                <span className={styles.stepLabel}>{s.label}</span>
-                <span className={styles.stepHint}>{s.hint}</span>
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-
       {error ? <div className={styles.errorBox}>{error}</div> : null}
       {notice ? <div className={styles.successBox}>{notice}</div> : null}
 
       {/* STEP 1: PROFIL PROYEK */}
       {step === 1 ? (
-        <form onSubmit={handleStep1Submit} className={styles.card}>
-          <h2 className={styles.cardTitle}>1. Profil Proyek</h2>
-          <p className={styles.cardDesc}>
-            Beri nama proyek pemetaan surveilans dan deskripsi singkat tujuan pemantauan.
-          </p>
+        <form onSubmit={handleStep1Submit} className={styles.greenCard}>
+          <div className={styles.greenGlow} aria-hidden="true" />
+          <div className={styles.greenCardInner}>
+            <h2 className={styles.greenCardTitle}>Profil Proyek</h2>
+            <p className={styles.greenCardDesc}>
+              Pada bagian ini Anda diminta untuk membuat profil proyek dengan mengisi nama serta deskripsi proyek.
+            </p>
 
-          <div className={styles.field}>
-            <label htmlFor="nama" className={styles.label}>
-              Nama Proyek <span className={styles.required}>*</span>
-            </label>
-            <input
-              id="nama"
-              type="text"
-              className={styles.input}
-              value={nama}
-              onChange={(e) => setNama(e.target.value)}
-              placeholder="Contoh: Surveilans DBD Jakarta Selatan Q4"
-              maxLength={150}
-              required
-            />
-          </div>
+            <div className={styles.field}>
+              <label htmlFor="nama" className={styles.greenLabel}>
+                Nama Proyek
+              </label>
+              <input
+                id="nama"
+                type="text"
+                className={styles.greenInput}
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                placeholder="Nama Proyek"
+                maxLength={150}
+                required
+              />
+            </div>
 
-          <div className={styles.field}>
-            <label htmlFor="deskripsi" className={styles.label}>
-              Deskripsi (opsional)
-            </label>
-            <textarea
-              id="deskripsi"
-              className={styles.textarea}
-              value={deskripsi}
-              onChange={(e) => setDeskripsi(e.target.value)}
-              placeholder="Ringkasan cakupan wilayah, sumber data, atau catatan tim..."
-            />
-          </div>
+            <div className={styles.field}>
+              <label htmlFor="deskripsi" className={styles.greenLabel}>
+                Deskripsi Proyek
+              </label>
+              <textarea
+                id="deskripsi"
+                className={styles.greenTextarea}
+                value={deskripsi}
+                onChange={(e) => setDeskripsi(e.target.value)}
+                placeholder="Ringkasan cakupan wilayah, sumber data, atau catatan tim..."
+              />
+            </div>
 
-          <div className={styles.actions}>
-            <Link href="/project" className={styles.btnSecondary}>
-              Batal
-            </Link>
-            <button type="submit" className={styles.btnPrimary} disabled={isPending}>
-              {isPending ? "Menyimpan..." : "Simpan & Lanjut ke Lokasi →"}
-            </button>
+            <div className={styles.greenActions}>
+              <Link href="/project" className={styles.btnWhite}>
+                Batalkan
+              </Link>
+              <button type="submit" className={styles.btnGreenOutline} disabled={isPending}>
+                {isPending ? "Menyimpan..." : "Selanjutnya →"}
+              </button>
+            </div>
           </div>
         </form>
       ) : null}
 
       {/* STEP 2: DESIGN LOKASI */}
       {step === 2 && project ? (
-        <form onSubmit={handleStep2Submit} className={styles.card}>
-          <h2 className={styles.cardTitle}>2. Design Lokasi &amp; Kategori</h2>
-          <p className={styles.cardDesc}>
-            Tentukan kategori (Penyakit atau Bencana), wilayah administratif, dan klik peta untuk memilih titik pusat.
-          </p>
+        <form onSubmit={handleStep2Submit} className={styles.greenCard}>
+          <div className={styles.greenGlow} aria-hidden="true" />
+          <div className={styles.greenCardInner}>
+            <h2 className={styles.greenCardTitle}>Design Lokasi</h2>
+            <p className={styles.greenCardDesc}>
+              Tentukan dan rancang batas wilayah pemantauan, zonasi wilayah administratif, perimeter siaga (buffer zone), dan titik pusat observasi spasial proyek.
+            </p>
 
-          <div className={styles.split}>
-            <div>
-              <div className={styles.field}>
-                <span className={styles.label}>
-                  Kategori Pemantauan <span className={styles.required}>*</span>
-                </span>
-                <div className={styles.radioRow}>
-                  <label
-                    className={`${styles.radioCard} ${kategori === "penyakit" ? styles.radioCardActive : ""}`}
-                  >
-                    <input
-                      type="radio"
-                      name="kategori"
-                      value="penyakit"
-                      checked={kategori === "penyakit"}
-                      onChange={() => setKategori("penyakit")}
-                    />
-                    <span>Penyakit Menular</span>
-                  </label>
-                  <label
-                    className={`${styles.radioCard} ${kategori === "bencana" ? styles.radioCardActive : ""}`}
-                  >
-                    <input
-                      type="radio"
-                      name="kategori"
-                      value="bencana"
-                      checked={kategori === "bencana"}
-                      onChange={() => setKategori("bencana")}
-                    />
-                    <span>Bencana Alam</span>
-                  </label>
-                </div>
+            <div className={styles.filterBarDark}>
+              <div>
+                <label htmlFor="kategori" className={styles.filterBarDarkLabel}>
+                  Kategori
+                </label>
+                <select
+                  id="kategori"
+                  className={styles.greenSelect}
+                  value={kategori}
+                  onChange={(e) => setKategori(e.target.value as Kategori)}
+                >
+                  <option value="penyakit">Penyakit Menular</option>
+                  <option value="bencana">Bencana Alam</option>
+                </select>
               </div>
+              <div>
+                <label htmlFor="provinsi" className={styles.filterBarDarkLabel}>
+                  Provinsi
+                </label>
+                <input
+                  id="provinsi"
+                  type="text"
+                  className={styles.greenInput}
+                  value={provinsi}
+                  onChange={(e) => setProvinsi(e.target.value)}
+                  placeholder="Contoh: Jawa Barat"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="kabupaten" className={styles.filterBarDarkLabel}>
+                  Kota / Kabupaten
+                </label>
+                <input
+                  id="kabupaten"
+                  type="text"
+                  className={styles.greenInput}
+                  value={kabupaten}
+                  onChange={(e) => setKabupaten(e.target.value)}
+                  placeholder="Contoh: Kota Bandung"
+                  required
+                />
+              </div>
+            </div>
 
-              <div className={styles.field}>
-                <label htmlFor="jenis" className={styles.label}>
+            <div className={styles.filterBarDark}>
+              <div>
+                <label htmlFor="jenis" className={styles.filterBarDarkLabel}>
                   Jenis {kategori === "penyakit" ? "Penyakit" : "Bencana"}
                 </label>
                 <input
                   id="jenis"
                   type="text"
-                  className={styles.input}
+                  className={styles.greenInput}
                   value={jenis}
                   onChange={(e) => setJenis(e.target.value)}
-                  placeholder={kategori === "penyakit" ? "Misal: DBD, ISPA, Malaria" : "Misal: Banjir, Tanah Longsor"}
+                  placeholder={kategori === "penyakit" ? "Misal: DBD, ISPA, Malaria" : "Misal: Banjir, Longsor"}
                   maxLength={50}
                 />
-                <div className={styles.chips}>
+                <div className={styles.chips} style={{ marginTop: 8 }}>
                   {JENIS_SUGGESTIONS[kategori].map((opt) => (
                     <button
                       key={opt}
@@ -476,406 +474,391 @@ export default function ProjectWizard({
                   ))}
                 </div>
               </div>
-
               <div className={styles.grid2}>
-                <div className={styles.field}>
-                  <label htmlFor="provinsi" className={styles.label}>
-                    Provinsi <span className={styles.required}>*</span>
-                  </label>
-                  <input
-                    id="provinsi"
-                    type="text"
-                    className={styles.input}
-                    value={provinsi}
-                    onChange={(e) => setProvinsi(e.target.value)}
-                    placeholder="Contoh: Jawa Barat"
-                    required
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="kabupaten" className={styles.label}>
-                    Kabupaten / Kota <span className={styles.required}>*</span>
-                  </label>
-                  <input
-                    id="kabupaten"
-                    type="text"
-                    className={styles.input}
-                    value={kabupaten}
-                    onChange={(e) => setKabupaten(e.target.value)}
-                    placeholder="Contoh: Kota Bandung"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className={styles.grid3}>
-                <div className={styles.field}>
-                  <label htmlFor="latitude" className={styles.label}>
-                    Latitude <span className={styles.required}>*</span>
+                <div>
+                  <label htmlFor="latitude" className={styles.filterBarDarkLabel}>
+                    Latitude
                   </label>
                   <input
                     id="latitude"
                     type="number"
                     step="any"
-                    className={styles.input}
+                    className={styles.greenInput}
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
                     required
                   />
                 </div>
-                <div className={styles.field}>
-                  <label htmlFor="longitude" className={styles.label}>
-                    Longitude <span className={styles.required}>*</span>
+                <div>
+                  <label htmlFor="longitude" className={styles.filterBarDarkLabel}>
+                    Longitude
                   </label>
                   <input
                     id="longitude"
                     type="number"
                     step="any"
-                    className={styles.input}
+                    className={styles.greenInput}
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
                     required
                   />
                 </div>
-                <div className={styles.field}>
-                  <label htmlFor="radius" className={styles.label}>
-                    Radius (km) <span className={styles.required}>*</span>
-                  </label>
-                  <input
-                    id="radius"
-                    type="number"
-                    step="0.5"
-                    min="0.5"
-                    max="500"
-                    className={styles.input}
-                    value={radiusKm}
-                    onChange={(e) => setRadiusKm(e.target.value)}
-                    required
-                  />
-                </div>
               </div>
-            </div>
-
-            <div>
-              <div className={styles.mapWrap}>
-                <GeoMap
-                  titik={[]}
-                  projects={[]}
-                  pickCenter={validPickCenter}
-                  onMapClick={(lat, lng) => {
-                    setLatitude(String(lat));
-                    setLongitude(String(lng));
-                  }}
+              <div>
+                <label htmlFor="radius" className={styles.filterBarDarkLabel}>
+                  Radius Siaga (km)
+                </label>
+                <input
+                  id="radius"
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  max="500"
+                  className={styles.greenInput}
+                  value={radiusKm}
+                  onChange={(e) => setRadiusKm(e.target.value)}
+                  required
                 />
               </div>
-              <p className={styles.mapHint}>
-                Klik di mana saja pada peta Mapbox untuk menentukan titik pusat proyek dan melihat pratinjau radius siaga.
-              </p>
             </div>
-          </div>
 
-          <div className={styles.actions}>
-            <button type="button" className={styles.btnSecondary} onClick={() => setStep(1)}>
-              ← Kembali
-            </button>
-            <button type="submit" className={styles.btnPrimary} disabled={isPending}>
-              {isPending ? "Menyimpan..." : "Simpan Lokasi & Lanjut ke Data →"}
-            </button>
+            <div className={styles.mapWrap} style={{ borderColor: "rgba(255,255,255,0.25)", height: 360 }}>
+              <GeoMap
+                titik={[]}
+                projects={[]}
+                pickCenter={validPickCenter}
+                onMapClick={(lat, lng) => {
+                  setLatitude(String(lat));
+                  setLongitude(String(lng));
+                }}
+              />
+            </div>
+            <p className={styles.mapHint} style={{ color: "rgba(255,255,255,0.85)" }}>
+              Klik di mana saja pada peta untuk menentukan titik pusat proyek dan melihat pratinjau radius siaga.
+            </p>
+
+            <div className={styles.greenActions}>
+              <button type="button" className={styles.btnWhite} onClick={() => setStep(1)}>
+                ← Kembali
+              </button>
+              <button type="submit" className={styles.btnGreenOutline} disabled={isPending}>
+                {isPending ? "Menyimpan..." : "Selanjutnya →"}
+              </button>
+            </div>
           </div>
         </form>
       ) : null}
 
       {/* STEP 3: DATA KASUS */}
       {step === 3 && project ? (
-        <div className={styles.card}>
-          <h2 className={styles.cardTitle}>3. Data Titik Kasus &amp; Pemodelan</h2>
-          <p className={styles.cardDesc}>
-            Unggah file CSV berkolom <code>wilayah, latitude, longitude, jumlah_kasus</code> atau tambahkan titik secara manual.
-          </p>
+        <div className={styles.greenCard}>
+          <div className={styles.greenGlow} aria-hidden="true" />
+          <div className={styles.greenCardInner}>
+            <h2 className={styles.greenCardTitle}>Design Data</h2>
+            <p className={styles.greenCardDesc}>
+              Unggah dan konfigurasikan berkas data spasial penyakit atau potensi bencana (.CSV) atau tambahkan titik kasus secara manual.
+            </p>
 
-          <form onSubmit={handleCsvUpload} className={styles.uploadBox}>
-            <div>
-              <strong style={{ fontSize: 14, color: "#0f172a" }}>Upload Dataset CSV</strong>
-              <p style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                Maks 5 MB · Upload ulang akan menggantikan seluruh data titik sebelumnya.
-              </p>
+            <div className={styles.dataHeaderRow}>
+              <span>Unggah Berkas Data Spasial *</span>
+              <span className={styles.dataFormatHint}>Format: .CSV (Maks. 5MB)</span>
             </div>
-            <div className={styles.btnGroup}>
-              <button type="button" onClick={downloadCsvTemplate} className={styles.btnSecondary}>
-                Unduh Contoh CSV
-              </button>
-              <input type="file" name="file" accept=".csv,text/csv" required style={{ fontSize: 13 }} />
-              <button type="submit" className={styles.btnPrimary} disabled={isPending}>
-                {isPending ? "Mengunggah..." : "Upload CSV"}
-              </button>
-            </div>
-          </form>
 
-          <form onSubmit={handleAddManualCase} style={{ marginBottom: 18 }}>
-            <div className={styles.grid3}>
-              <div className={styles.field}>
-                <label htmlFor="m-wilayah" className={styles.label}>
-                  Tambah Titik Manual (Wilayah/Kecamatan)
-                </label>
-                <input
-                  id="m-wilayah"
-                  type="text"
-                  className={styles.input}
-                  value={manualWilayah}
-                  onChange={(e) => setManualWilayah(e.target.value)}
-                  placeholder="Contoh: Kec. Coblong"
-                />
-              </div>
-              <div className={styles.grid2}>
-                <div className={styles.field}>
-                  <label htmlFor="m-lat" className={styles.label}>
-                    Latitude
-                  </label>
-                  <input
-                    id="m-lat"
-                    type="number"
-                    step="any"
-                    className={styles.input}
-                    value={manualLat}
-                    onChange={(e) => setManualLat(e.target.value)}
-                  />
+            <div className={styles.whitePanel}>
+              <form onSubmit={handleCsvUpload} className={styles.dropzone}>
+                <strong style={{ fontSize: 15, color: "#0f172a" }}>
+                  Pilih berkas CSV (.csv) atau unggah data koordinat / spasial di sini
+                </strong>
+                <p style={{ fontSize: 12, color: "#64748b" }}>
+                  Pastikan menyertakan kolom <code>wilayah, latitude, longitude, jumlah_kasus</code>
+                </p>
+                <div className={styles.btnGroup} style={{ justifyContent: "center", marginTop: 4 }}>
+                  <button type="button" onClick={downloadCsvTemplate} className={styles.btnSecondary}>
+                    Unduh Contoh CSV
+                  </button>
+                  <input type="file" name="file" accept=".csv,text/csv" required style={{ fontSize: 13 }} />
+                  <button type="submit" className={styles.btnPrimary} disabled={isPending}>
+                    {isPending ? "Mengunggah..." : "Upload CSV"}
+                  </button>
                 </div>
-                <div className={styles.field}>
-                  <label htmlFor="m-lng" className={styles.label}>
-                    Longitude
-                  </label>
-                  <input
-                    id="m-lng"
-                    type="number"
-                    step="any"
-                    className={styles.input}
-                    value={manualLng}
-                    onChange={(e) => setManualLng(e.target.value)}
-                  />
+              </form>
+
+              <form onSubmit={handleAddManualCase} style={{ marginTop: 18 }}>
+                <div className={styles.grid3}>
+                  <div className={styles.field}>
+                    <label htmlFor="m-wilayah" className={styles.label}>
+                      Tambah Titik Manual (Wilayah/Kecamatan)
+                    </label>
+                    <input
+                      id="m-wilayah"
+                      type="text"
+                      className={styles.input}
+                      value={manualWilayah}
+                      onChange={(e) => setManualWilayah(e.target.value)}
+                      placeholder="Contoh: Kec. Coblong"
+                    />
+                  </div>
+                  <div className={styles.grid2}>
+                    <div className={styles.field}>
+                      <label htmlFor="m-lat" className={styles.label}>
+                        Latitude
+                      </label>
+                      <input
+                        id="m-lat"
+                        type="number"
+                        step="any"
+                        className={styles.input}
+                        value={manualLat}
+                        onChange={(e) => setManualLat(e.target.value)}
+                      />
+                    </div>
+                    <div className={styles.field}>
+                      <label htmlFor="m-lng" className={styles.label}>
+                        Longitude
+                      </label>
+                      <input
+                        id="m-lng"
+                        type="number"
+                        step="any"
+                        className={styles.input}
+                        value={manualLng}
+                        onChange={(e) => setManualLng(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.grid2}>
+                    <div className={styles.field}>
+                      <label htmlFor="m-kasus" className={styles.label}>
+                        Jumlah Kasus
+                      </label>
+                      <input
+                        id="m-kasus"
+                        type="number"
+                        min="0"
+                        className={styles.input}
+                        value={manualKasus}
+                        onChange={(e) => setManualKasus(e.target.value)}
+                      />
+                    </div>
+                    <div className={styles.field} style={{ justifyContent: "flex-end" }}>
+                      <button type="submit" className={styles.btnSecondary} disabled={isPending}>
+                        + Tambah Titik
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className={styles.grid2}>
-                <div className={styles.field}>
-                  <label htmlFor="m-kasus" className={styles.label}>
-                    Jumlah Kasus
-                  </label>
-                  <input
-                    id="m-kasus"
-                    type="number"
-                    min="0"
-                    className={styles.input}
-                    value={manualKasus}
-                    onChange={(e) => setManualKasus(e.target.value)}
-                  />
+              </form>
+
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  padding: "12px 14px",
+                  background: "#f8fafc",
+                  borderRadius: 10,
+                  border: "1px solid #e2e8f0",
+                }}
+              >
+                <div style={{ fontSize: 13, color: "#334155" }}>
+                  <strong>Pemodelan Penyebaran:</strong> Hitung propagasi zona merah &amp; rekomendasi otomatis untuk{" "}
+                  <strong>{angka(cases.length)}</strong> titik.
                 </div>
-                <div className={styles.field} style={{ justifyContent: "flex-end" }}>
-                  <button type="submit" className={styles.btnSecondary} disabled={isPending}>
-                    + Tambah Titik
+                <div className={styles.btnGroup}>
+                  <label style={{ fontSize: 12, color: "#475569" }}>
+                    Radius (km):{" "}
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0.5"
+                      max="100"
+                      value={jarakModelKm}
+                      onChange={(e) => setJarakModelKm(e.target.value)}
+                      style={{
+                        width: 68,
+                        padding: "4px 8px",
+                        borderRadius: 6,
+                        border: "1px solid #cbd5e1",
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className={styles.btnSecondary}
+                    disabled={isPending || cases.length === 0}
+                    onClick={handleRunModeling}
+                  >
+                    Jalankan Pemodelan
                   </button>
                 </div>
               </div>
             </div>
-          </form>
 
-          {/* Modeling bar */}
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              padding: "12px 14px",
-              background: "#f8fafc",
-              borderRadius: 10,
-              border: "1px solid #e2e8f0",
-            }}
-          >
-            <div style={{ fontSize: 13, color: "#334155" }}>
-              <strong>Pemodelan Penyebaran:</strong> Hitung propagasi zona merah &amp; rekomendasi otomatis untuk{" "}
-              <strong>{angka(cases.length)}</strong> titik.
+            <div className={styles.whitePanel}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <strong style={{ fontSize: 15, color: "#0f172a" }}>Pratinjau Data Spasial</strong>
+                <span style={{ fontSize: 12, color: "#64748b" }}>{angka(cases.length)} entri data</span>
+              </div>
+              {cases.length > 0 ? (
+                <div className={styles.tableWrap} style={{ marginTop: 0 }}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Wilayah</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>Jumlah</th>
+                        <th>Status Kasus</th>
+                        <th style={{ width: 90 }}>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cases.map((c) => (
+                        <tr key={c.id}>
+                          <td>{c.wilayah}</td>
+                          <td>{c.latitude.toFixed(4)}</td>
+                          <td>{c.longitude.toFixed(4)}</td>
+                          <td>{angka(c.jumlah_kasus)}</td>
+                          <td>
+                            <span
+                              className={
+                                c.level_status === "merah"
+                                  ? styles.badgeMerah
+                                  : c.level_status === "kuning"
+                                    ? styles.badgeOranye
+                                    : styles.badgeKuning
+                              }
+                            >
+                              {c.level_status === "merah"
+                                ? "Tinggi (Merah)"
+                                : c.level_status === "kuning"
+                                  ? "Sedang (Oranye)"
+                                  : "Rendah (Kuning)"}
+                            </span>
+                            {c.is_propagated ? <span className={styles.badgeProp}>Penyebaran</span> : null}
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className={styles.btnSmall}
+                              disabled={isPending}
+                              onClick={() => handleDeleteCase(c.id)}
+                            >
+                              Hapus
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p style={{ fontSize: 13, color: "#64748b" }}>
+                  Belum ada titik kasus. Unggah CSV atau tambah minimal 1 titik untuk dapat menerbitkan proyek.
+                </p>
+              )}
             </div>
-            <div className={styles.btnGroup}>
-              <label style={{ fontSize: 12, color: "#475569" }}>
-                Radius (km):{" "}
-                <input
-                  type="number"
-                  step="0.5"
-                  min="0.5"
-                  max="100"
-                  value={jarakModelKm}
-                  onChange={(e) => setJarakModelKm(e.target.value)}
-                  style={{
-                    width: 68,
-                    padding: "4px 8px",
-                    borderRadius: 6,
-                    border: "1px solid #cbd5e1",
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                className={styles.btnSecondary}
-                disabled={isPending || cases.length === 0}
-                onClick={handleRunModeling}
-              >
-                Jalankan Pemodelan
+
+            <div className={styles.greenActions}>
+              <button type="button" className={styles.btnWhite} onClick={() => setStep(2)}>
+                ← Kembali
+              </button>
+              <button type="button" className={styles.btnGreenOutline} disabled={isPending} onClick={goToStep4}>
+                Selanjutnya →
               </button>
             </div>
-          </div>
-
-          {cases.length > 0 ? (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Wilayah</th>
-                    <th>Koordinat</th>
-                    <th>Jumlah</th>
-                    <th>Status</th>
-                    <th style={{ width: 90 }}>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cases.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.wilayah}</td>
-                      <td>
-                        {c.latitude.toFixed(4)}, {c.longitude.toFixed(4)}
-                      </td>
-                      <td>{angka(c.jumlah_kasus)}</td>
-                      <td>
-                        <span className={c.level_status === "merah" ? styles.badgeMerah : styles.badgeHijau}>
-                          {c.level_status === "merah" ? "Tinggi (Merah)" : "Rendah (Hijau)"}
-                        </span>
-                        {c.is_propagated ? <span className={styles.badgeProp}>Penyebaran</span> : null}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.btnSmall}
-                          disabled={isPending}
-                          onClick={() => handleDeleteCase(c.id)}
-                        >
-                          Hapus
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p style={{ marginTop: 14, fontSize: 13, color: "#64748b" }}>
-              Belum ada titik kasus. Unggah CSV atau tambah minimal 1 titik untuk dapat menerbitkan proyek.
-            </p>
-          )}
-
-          <div className={styles.actions}>
-            <button type="button" className={styles.btnSecondary} onClick={() => setStep(2)}>
-              ← Kembali ke Lokasi
-            </button>
-            <button type="button" className={styles.btnPrimary} disabled={isPending} onClick={goToStep4}>
-              Lanjut ke Resume &amp; Terbit →
-            </button>
           </div>
         </div>
       ) : null}
 
       {/* STEP 4: RESUME & TERBIT */}
       {step === 4 && project ? (
-        <div className={styles.card}>
-          <h2 className={styles.cardTitle}>4. Resume &amp; Publikasi Proyek</h2>
-          <p className={styles.cardDesc}>
-            Periksa kembali kelengkapan profil, lokasi, dan dataset sebelum menerbitkan proyek ke peta publik.
-          </p>
+        <div className={styles.greenCard}>
+          <div className={styles.greenGlow} aria-hidden="true" />
+          <div className={styles.greenCardInner}>
+            <h2 className={styles.greenCardTitle}>Resume Proyek</h2>
+            <p className={styles.greenCardDesc}>
+              Ringkasan konfigurasi proyek surveilans spasial sebelum dipublikasikan ke sistem pemantauan aktif. Pastikan seluruh parameter telah sesuai.
+            </p>
 
-          {resume && !resume.siap_terbit ? (
-            <div className={styles.warnBox}>
-              <strong>Proyek belum siap diterbitkan:</strong>
-              <ul style={{ margin: "6px 0 0 18px" }}>
-                {resume.belum_lengkap.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <div className={styles.successBox}>
-              Semua persyaratan lengkap. Proyek siap diterbitkan ke peta publik untuk warga.
-            </div>
-          )}
+            {resume && !resume.siap_terbit ? (
+              <div className={styles.warnBox}>
+                <strong>Proyek belum siap diterbitkan:</strong>
+                <ul style={{ margin: "6px 0 0 18px" }}>
+                  {resume.belum_lengkap.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
 
-          <div className={styles.summaryGrid}>
-            <div className={styles.summaryCard}>
-              <h3>Profil &amp; Lokasi</h3>
-              <div className={styles.kv}>
-                <span>Nama Proyek</span>
-                <span>{resume?.nama ?? project.nama}</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Kategori</span>
-                <span>{resume?.lokasi.kategori ?? project.kategori ?? "-"}</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Jenis</span>
-                <span>{resume?.lokasi.jenis ?? project.jenis ?? "-"}</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Wilayah</span>
-                <span>
-                  {[resume?.lokasi.kabupaten ?? project.kabupaten, resume?.lokasi.provinsi ?? project.provinsi]
-                    .filter(Boolean)
-                    .join(", ") || "-"}
-                </span>
-              </div>
-              <div className={styles.kv}>
-                <span>Radius Siaga</span>
-                <span>
-                  {resume?.lokasi.radius_km ?? project.radius_km ?? "-"} km
-                </span>
-              </div>
-            </div>
+            <div className={styles.whitePanel}>
+              <div className={styles.resumeList}>
+                <div className={styles.resumeRow}>
+                  <div>
+                    <div className={styles.resumeKey}>Nama Proyek</div>
+                    <div className={styles.resumeVal}>{resume?.nama ?? project.nama}</div>
+                  </div>
+                  <span className={styles.resumeBadge}>
+                    {resume?.siap_terbit ? "● Siap Terbit" : "Draft"}
+                  </span>
+                </div>
 
-            <div className={styles.summaryCard}>
-              <h3>Ringkasan Data Kasus</h3>
-              <div className={styles.kv}>
-                <span>Sumber File</span>
-                <span>{resume?.file.nama_file ?? "Input Manual"}</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Jumlah Titik</span>
-                <span>{angka(resume?.file.jumlah_titik ?? cases.length)} titik</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Total Kasus</span>
-                <span>{angka(resume?.file.total_kasus ?? 0)}</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Waspada Tinggi (Merah)</span>
-                <span style={{ color: "#bb0112" }}>{angka(resume?.file.jumlah_merah ?? 0)} titik</span>
-              </div>
-              <div className={styles.kv}>
-                <span>Terkendali (Hijau)</span>
-                <span style={{ color: "#15803d" }}>{angka(resume?.file.jumlah_hijau ?? 0)} titik</span>
+                <div className={styles.resumeRow}>
+                  <div>
+                    <div className={styles.resumeKey}>Lokasi Pemantauan</div>
+                    <div className={styles.resumeVal}>
+                      {[resume?.lokasi.kabupaten ?? project.kabupaten, resume?.lokasi.provinsi ?? project.provinsi]
+                        .filter(Boolean)
+                        .join(", ") || "-"}
+                    </div>
+                    <div className={styles.resumeSub}>
+                      {(resume?.lokasi.kategori ?? project.kategori) === "bencana" ? "Bencana" : "Penyakit"}
+                      {resume?.lokasi.jenis ?? project.jenis ? ` · ${resume?.lokasi.jenis ?? project.jenis}` : ""}
+                    </div>
+                  </div>
+                  <span className={styles.resumeRadius}>
+                    Radius {resume?.lokasi.radius_km ?? project.radius_km ?? "-"} KM
+                  </span>
+                </div>
+
+                <div className={styles.resumeRow}>
+                  <div>
+                    <div className={styles.resumeKey}>File Data Spasial</div>
+                    <div className={styles.resumeVal}>{resume?.file.nama_file ?? "Input Manual"}</div>
+                    <div className={styles.resumeSub}>
+                      {angka(resume?.file.jumlah_titik ?? cases.length)} titik ·{" "}
+                      {angka(resume?.file.total_kasus ?? 0)} total kasus (
+                      <span style={{ color: "#bb0112", fontWeight: 600 }}>
+                        {angka(resume?.file.jumlah_merah ?? 0)} Merah
+                      </span>
+                      ,{" "}
+                      <span style={{ color: "#ca8a04", fontWeight: 600 }}>
+                        {angka(resume?.file.jumlah_hijau ?? 0)} Kuning
+                      </span>
+                      )
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className={styles.actions}>
-            <button type="button" className={styles.btnSecondary} onClick={() => setStep(3)}>
-              ← Kembali ke Data
-            </button>
-            <div className={styles.btnGroup}>
-              <Link href={`/project/${project.id}`} className={styles.btnSecondary}>
+            <div className={styles.greenActions}>
+              <button type="button" className={styles.btnWhite} onClick={() => setStep(3)}>
+                ← Kembali
+              </button>
+              <Link href={`/project/${project.id}`} className={styles.btnWhite}>
                 Simpan sebagai Draft
               </Link>
               <button
                 type="button"
-                className={styles.btnPrimary}
+                className={styles.btnGreenOutline}
                 disabled={isPending || Boolean(resume && !resume.siap_terbit)}
                 onClick={handlePublish}
               >
-                {isPending ? "Menerbitkan..." : "Terbitkan ke Peta Publik"}
+                {isPending ? "Menerbitkan..." : "Terbitkan ke Peta Publik →"}
               </button>
             </div>
           </div>
