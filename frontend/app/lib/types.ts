@@ -101,6 +101,7 @@ export type ProjectCase = {
   level_status: string;
   rekomendasi: string | null;
   is_propagated?: boolean;
+  is_terkendali?: boolean;
 };
 
 export type ProsesPemodelanResult = {
@@ -203,6 +204,7 @@ export type PetaTitik = {
   jumlah_kasus: number;
   tingkat: Tingkat;
   hasil_penyebaran: boolean;
+  is_terkendali?: boolean;
   kategori?: Kategori;
   jenis?: string | null;
   kabupaten_kota?: string | null;
@@ -249,6 +251,7 @@ export type PetaTitikDetail = {
   longitude: number;
   jumlah_kasus: number;
   tingkat: Tingkat;
+  is_terkendali?: boolean;
   status: string;
   hasil_penyebaran: boolean;
   asal_penyebaran: {
@@ -291,6 +294,7 @@ export type PetaHasilItem = {
   satuan: string;
   total_kasus: number;
   tingkat: Tingkat;
+  is_terkendali?: boolean;
   status: string;
 };
 
@@ -310,6 +314,7 @@ export type Rekomendasi = {
   kategori: Kategori;
   jumlah_kasus: number;
   tingkat: Tingkat;
+  is_terkendali?: boolean;
   status: string;
   sumber: string;
   peringatan: string | null;

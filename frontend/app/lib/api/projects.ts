@@ -134,7 +134,7 @@ export function uploadProjectCSV(
 ): Promise<UploadResponse> {
   const form = new FormData();
   form.append("file", file);
-  return api<UploadResponse>(`/owner/project/${id}/upload`, {
+  return api<UploadResponse>(`/project/${id}/upload`, {
     token,
     method: "POST",
     body: form,
@@ -207,6 +207,19 @@ export function deleteProjectCase(
   return api<void>(`/owner/project/${id}/titik/${caseId}`, {
     token,
     method: "DELETE",
+  });
+}
+
+export function setCaseTerkendali(
+  token: string,
+  id: number,
+  caseId: number,
+  isTerkendali: boolean,
+): Promise<ProjectCase> {
+  return api<ProjectCase>(`/owner/project/${id}/titik/${caseId}/terkendali`, {
+    token,
+    method: "PATCH",
+    ...jsonBody({ is_terkendali: isTerkendali }),
   });
 }
 

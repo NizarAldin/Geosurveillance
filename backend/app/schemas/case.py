@@ -13,6 +13,11 @@ class CaseResponse(BaseModel):
     level_status: str
     rekomendasi: str | None
     is_propagated: bool = False
+    is_terkendali: bool = False
+
+
+class CaseTerkendaliUpdate(BaseModel):
+    is_terkendali: bool
 
 
 class CaseCreate(BaseModel):

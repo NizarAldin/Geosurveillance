@@ -8,7 +8,7 @@ import type { PetaProject, PetaTitik } from "../lib/types";
 const INDONESIA_CENTER: [number, number] = [118.0, -2.5];
 const INDONESIA_ZOOM = 4.3;
 
-const COLOR = { tinggi: "#bb0112", sedang: "#f97316", rendah: "#eab308" } as const;
+const COLOR = { tinggi: "#bb0112", sedang: "#f97316", rendah: "#eab308", terkendali: "#15803d" } as const;
 
 export type MapLayerOptions = {
   lighting?: "dawn" | "day" | "dusk" | "night";
@@ -33,11 +33,14 @@ type Props = {
   onMapClick?: (lat: number, lng: number) => void;
   pickCenter?: { lat: number; lng: number; radiusKm?: number | null } | null;
   layerOptions?: MapLayerOptions;
+  hideDetails?: boolean;
   className?: string;
   ref?: Ref<GeoMapHandle>;
 };
 
 const SOURCE_RADIUS = "geo-radius-source";
+const LAYER_THEME_TINT = "geo-theme-tint";
+const LAYER_LIGHTING_TINT = "geo-lighting-tint";
 const LAYER_RADIUS_FILL = "geo-radius-fill";
 const LAYER_RADIUS_LINE = "geo-radius-line";
 const SOURCE_CASES = "geo-cases-source";
@@ -107,6 +110,103 @@ function resolveStyle(opts: MapLayerOptions): string | mapboxgl.StyleSpecificati
   return "mapbox://styles/mapbox/streets-v12";
 }
 
+function applyThemeAndLighting(map: mapboxgl.Map, opts: MapLayerOptions) {
+  const theme = opts.theme ?? "default";
+  const lighting = opts.lighting ?? "day";
+  const isSat = Boolean(opts.satellite);
+
+  // Raster base adjustments (CARTO / Esri fallback)
+  if (map.getLayer("raster-base")) {
+    let saturation = 0;
+    let contrast = 0;
+    if (!isSat) {
+      if (theme === "mono") {
+        saturation = -1;
+        contrast = 0.14;
+      } else if (theme === "faded") {
+        saturation = -0.68;
+        contrast = -0.14;
+      } else if (theme === "ocean") {
+        saturation = 0.25;
+        contrast = 0.05;
+      }
+    }
+    const bMin = lighting === "dusk" ? 0.08 : lighting === "dawn" ? 0.04 : 0;
+    const bMax =
+      lighting === "night" ? 0.8 : lighting === "dusk" ? 0.92 : lighting === "dawn" ? 0.96 : 1;
+
+    map.setPaintProperty("raster-base", "raster-saturation", saturation);
+    map.setPaintProperty("raster-base", "raster-contrast", contrast);
+    map.setPaintProperty("raster-base", "raster-brightness-min", bMin);
+    map.setPaintProperty("raster-base", "raster-brightness-max", bMax);
+  }
+
+  // Vector style adjustments for Faded (#0E7490, #475569, #64748B) when Mapbox token is active
+  if (getMapboxToken() && !isSat && theme === "faded") {
+    const isDark = lighting === "night" || lighting === "dusk";
+    const style = map.getStyle();
+    for (const lyr of style?.layers ?? []) {
+      if (lyr.id.startsWith("geo-")) continue;
+      if (lyr.type === "background") {
+        map.setPaintProperty(lyr.id, "background-color", isDark ? "#475569" : "#64748B");
+      } else if (lyr.type === "fill" && lyr.id.includes("water")) {
+        map.setPaintProperty(lyr.id, "fill-color", "#0E7490");
+      } else if (lyr.type === "line" && lyr.id.includes("road")) {
+        map.setPaintProperty(lyr.id, "line-color", "#475569");
+      }
+    }
+  }
+
+  const beforeId = map.getLayer(LAYER_RADIUS_FILL) ? LAYER_RADIUS_FILL : undefined;
+
+  const themeColor =
+    !isSat && theme === "faded"
+      ? "#0E7490"
+      : !isSat && theme === "ocean"
+        ? "#0ea5e9"
+        : "#000000";
+  const themeOpacity = !isSat && theme === "faded" ? 0.18 : !isSat && theme === "ocean" ? 0.14 : 0;
+
+  if (!map.getLayer(LAYER_THEME_TINT)) {
+    map.addLayer(
+      {
+        id: LAYER_THEME_TINT,
+        type: "background",
+        paint: { "background-color": themeColor, "background-opacity": themeOpacity },
+      },
+      beforeId,
+    );
+  } else {
+    map.setPaintProperty(LAYER_THEME_TINT, "background-color", themeColor);
+    map.setPaintProperty(LAYER_THEME_TINT, "background-opacity", themeOpacity);
+  }
+
+  const lightingColor =
+    lighting === "dawn"
+      ? "#f59e0b"
+      : lighting === "dusk"
+        ? "#6366f1"
+        : lighting === "night"
+          ? "#020617"
+          : "#000000";
+  const lightingOpacity =
+    lighting === "dawn" ? 0.18 : lighting === "dusk" ? 0.25 : lighting === "night" ? 0.22 : 0;
+
+  if (!map.getLayer(LAYER_LIGHTING_TINT)) {
+    map.addLayer(
+      {
+        id: LAYER_LIGHTING_TINT,
+        type: "background",
+        paint: { "background-color": lightingColor, "background-opacity": lightingOpacity },
+      },
+      beforeId,
+    );
+  } else {
+    map.setPaintProperty(LAYER_LIGHTING_TINT, "background-color", lightingColor);
+    map.setPaintProperty(LAYER_LIGHTING_TINT, "background-opacity", lightingOpacity);
+  }
+}
+
 function createCircleRing(lat: number, lng: number, radiusKm: number, steps = 64): number[][] {
   const coords: number[][] = [];
   const earthRadiusKm = 6371;
@@ -161,6 +261,7 @@ function buildCasesGeoJSON(titik: PetaTitik[], selectedId: number | null): GeoJS
         jumlah_kasus: t.jumlah_kasus,
         tingkat: t.tingkat,
         hasil_penyebaran: t.hasil_penyebaran,
+        is_terkendali: Boolean(t.is_terkendali),
         kategori: t.kategori ?? "penyakit",
         jenis: t.jenis ?? "",
         kabupaten_kota: t.kabupaten_kota ?? "",
@@ -234,10 +335,21 @@ function buildHoverHtml(props: Record<string, unknown>): string {
   const jumlah = Number(props.jumlah_kasus ?? 0).toLocaleString("id-ID");
   const satuan = kategori === "Bencana" ? "kejadian" : "kasus";
   const tingkat = String(props.tingkat ?? "rendah");
-  const badgeColor =
-    tingkat === "tinggi" ? "#bb0112" : tingkat === "sedang" ? "#f97316" : "#ca8a04";
-  const badgeLabel =
-    tingkat === "tinggi" ? "Tinggi" : tingkat === "sedang" ? "Sedang" : "Rendah";
+  const isTerkendali = Boolean(props.is_terkendali);
+  const badgeColor = isTerkendali
+    ? "#15803d"
+    : tingkat === "tinggi"
+      ? "#bb0112"
+      : tingkat === "sedang"
+        ? "#f97316"
+        : "#ca8a04";
+  const badgeLabel = isTerkendali
+    ? "Terkendali"
+    : tingkat === "tinggi"
+      ? "Tinggi"
+      : tingkat === "sedang"
+        ? "Sedang"
+        : "Rendah";
 
   const peringatan = String(props.rec_peringatan ?? "").trim();
   let tindakanList: string[] = [];
@@ -296,6 +408,7 @@ export default function GeoMap({
   onMapClick,
   pickCenter = null,
   layerOptions = {},
+  hideDetails = false,
   className,
   ref,
 }: Props) {
@@ -304,6 +417,7 @@ export default function GeoMap({
   const hoverPopupRef = useRef<mapboxgl.Popup | null>(null);
   const onSelectRef = useRef(onSelect);
   const onMapClickRef = useRef(onMapClick);
+  const hideDetailsRef = useRef(hideDetails);
   const latestDataRef = useRef({ titik, projects, selectedId, pickCenter, layerOptions });
   const fittedKey = useRef<string | null>(null);
   const styleSignatureRef = useRef<string>("");
@@ -318,6 +432,10 @@ export default function GeoMap({
   useEffect(() => {
     onMapClickRef.current = onMapClick;
   }, [onMapClick]);
+
+  useEffect(() => {
+    hideDetailsRef.current = hideDetails;
+  }, [hideDetails]);
 
   latestDataRef.current = { titik, projects, selectedId, pickCenter, layerOptions };
 
@@ -373,6 +491,8 @@ export default function GeoMap({
       latestDataRef.current;
 
     const showPoi = opts.poi !== false;
+
+    applyThemeAndLighting(map, opts);
 
     const radiusData = buildRadiusGeoJSON(projs);
     const casesData = buildCasesGeoJSON(pts, selId ?? null);
@@ -460,13 +580,18 @@ export default function GeoMap({
             15,
           ],
           "circle-color": [
-            "match",
-            ["get", "tingkat"],
-            "tinggi",
-            COLOR.tinggi,
-            "sedang",
-            COLOR.sedang,
-            COLOR.rendah,
+            "case",
+            ["==", ["get", "is_terkendali"], true],
+            COLOR.terkendali,
+            [
+              "match",
+              ["get", "tingkat"],
+              "tinggi",
+              COLOR.tinggi,
+              "sedang",
+              COLOR.sedang,
+              COLOR.rendah,
+            ],
           ],
           "circle-opacity": 0.94,
           "circle-stroke-width": [
@@ -598,6 +723,7 @@ export default function GeoMap({
     });
 
     map.on("mouseenter", LAYER_CASES_CIRCLE, (e) => {
+      if (hideDetailsRef.current) return;
       map.getCanvas().style.cursor = "pointer";
       const feature = e.features?.[0];
       if (!feature || feature.geometry.type !== "Point") return;
@@ -607,6 +733,7 @@ export default function GeoMap({
     });
 
     map.on("mousemove", LAYER_CASES_CIRCLE, (e) => {
+      if (hideDetailsRef.current) return;
       const feature = e.features?.[0];
       if (!feature || feature.geometry.type !== "Point") return;
       const coords = feature.geometry.coordinates as [number, number];
@@ -620,6 +747,7 @@ export default function GeoMap({
     });
 
     map.on("click", LAYER_CASES_CIRCLE, (e) => {
+      if (hideDetailsRef.current) return;
       const feature = e.features?.[0];
       const id = Number(feature?.properties?.id);
       if (Number.isFinite(id) && id > 0) {

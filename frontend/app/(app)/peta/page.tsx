@@ -164,14 +164,21 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                 <p className={styles.emptyRow}>Tidak ada data yang cocok dengan filter ini.</p>
               ) : null}
               {items.map((row) => {
+                const terkendali = Boolean(row.is_terkendali);
                 const rendah = row.tingkat === "rendah";
                 const sedang = row.tingkat === "sedang";
                 return (
                   <div key={row.id} className={`${styles.row} ${styles.bodyRow}`} role="row">
                     <span className={styles.region} role="cell">
                       <span
-                        className={`${styles.regionDot} ${rendah ? styles.dotLow : ""}`}
-                        style={sedang ? { background: "#f97316" } : undefined}
+                        className={`${styles.regionDot} ${rendah && !terkendali ? styles.dotLow : ""}`}
+                        style={
+                          terkendali
+                            ? { background: "#15803d" }
+                            : sedang
+                              ? { background: "#f97316" }
+                              : undefined
+                        }
                       />
                       {row.wilayah}
                     </span>
@@ -188,8 +195,14 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                       {row.kategori_label ?? "-"}
                     </span>
                     <span
-                      className={`${styles.total} ${rendah ? styles.totalLow : ""} ${styles.center}`}
-                      style={sedang ? { color: "#ea580c" } : undefined}
+                      className={`${styles.total} ${rendah && !terkendali ? styles.totalLow : ""} ${styles.center}`}
+                      style={
+                        terkendali
+                          ? { color: "#15803d" }
+                          : sedang
+                            ? { color: "#ea580c" }
+                            : undefined
+                      }
                       role="cell"
                     >
                       {angka(row.total_kasus)}
@@ -197,8 +210,14 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                     </span>
                     <span className={styles.center} role="cell">
                       <span
-                        className={`${styles.statusBadge} ${rendah ? styles.statusLow : ""}`}
-                        style={sedang ? { background: "#f97316", color: "#fff" } : undefined}
+                        className={`${styles.statusBadge} ${rendah && !terkendali ? styles.statusLow : ""}`}
+                        style={
+                          terkendali
+                            ? { background: "#15803d", color: "#fff" }
+                            : sedang
+                              ? { background: "#f97316", color: "#fff" }
+                              : undefined
+                        }
                       >
                         {row.status}
                       </span>

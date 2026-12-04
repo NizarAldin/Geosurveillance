@@ -15,32 +15,13 @@ type Props = {
   legenda: { rendah: number; sedang?: number; tinggi: number };
   fokus: string;
   diperbaruiPada: string | null | undefined;
-  jenisOptions: string[];
-  provinsiOptions: string[];
-  activeJenis: string;
-  activeProvinsi: string;
+  jenisOptions?: string[];
+  provinsiOptions?: string[];
+  activeJenis?: string;
+  activeProvinsi?: string;
   initialDetail: PetaTitikDetail | null;
   basePath: string;
 };
-
-const scenes = [
-  {
-    icon: "/assets/scene-markers.svg",
-    name: "Markers & Hotspots",
-    text: "Titik kasus & zona penyebaran",
-    active: true,
-  },
-  {
-    icon: "/assets/scene-data.svg",
-    name: "Buffer Radius Siaga",
-    text: "Perimeter radius proyek terbit",
-  },
-  {
-    icon: "/assets/scene-3d.svg",
-    name: "Mapbox Vector & Satelit",
-    text: "Gaya peta siang, malam & citra satelit",
-  },
-];
 
 export default function PetaMap({
   kategori,
@@ -49,10 +30,6 @@ export default function PetaMap({
   legenda,
   fokus,
   diperbaruiPada,
-  jenisOptions,
-  provinsiOptions,
-  activeJenis,
-  activeProvinsi,
   initialDetail,
   basePath,
 }: Props) {
@@ -162,7 +139,13 @@ export default function PetaMap({
               <span>Detail Titik Kasus</span>
               <span
                 className={`${styles.popupBadge} ${detail.tingkat === "tinggi" ? styles.popupBadgeHigh : styles.popupBadgeLow}`}
-                style={detail.tingkat === "sedang" ? { background: "#f97316" } : undefined}
+                style={
+                  detail.is_terkendali
+                    ? { background: "#15803d" }
+                    : detail.tingkat === "sedang"
+                      ? { background: "#f97316" }
+                      : undefined
+                }
               >
                 {detail.status}
               </span>
@@ -184,8 +167,9 @@ export default function PetaMap({
                 <span>Jumlah {detail.satuan}</span>
                 <strong
                   style={{
-                    color:
-                      detail.tingkat === "tinggi"
+                    color: detail.is_terkendali
+                      ? "#15803d"
+                      : detail.tingkat === "tinggi"
                         ? "#bb0112"
                         : detail.tingkat === "sedang"
                           ? "#f97316"
@@ -256,29 +240,36 @@ export default function PetaMap({
         <div className={styles.legend}>
           <div className={styles.legendTitle}>
             <img src="/assets/legend-icon.svg" alt="" width={12} height={10.5} />
-            <span>Keterangan ({isDisaster ? "Bencana" : "Penyakit"})</span>
+            <span>Keterangan</span>
           </div>
           <ul className={styles.legendList}>
             <li>
               <span
                 className={styles.legendDot}
+                style={{ background: "#15803d", boxShadow: "0 0 0 2px rgba(21, 128, 61, 0.22)" }}
+              />
+              <span>Terkendali</span>
+            </li>
+            <li>
+              <span
+                className={styles.legendDot}
                 style={{ background: "#eab308", boxShadow: "0 0 0 2px rgba(234, 179, 8, 0.25)" }}
               />
-              <span>Rendah &lt;50 ({angka(legenda.rendah)})</span>
+              <span>Rendah ({angka(legenda.rendah)})</span>
             </li>
             <li>
               <span
                 className={styles.legendDot}
                 style={{ background: "#f97316", boxShadow: "0 0 0 2px rgba(249, 115, 22, 0.22)" }}
               />
-              <span>Sedang 51–199 ({angka(legenda.sedang ?? 0)})</span>
+              <span>Sedang ({angka(legenda.sedang ?? 0)})</span>
             </li>
             <li>
               <span
                 className={styles.legendDot}
                 style={{ background: "#bb0112", boxShadow: "0 0 0 2px rgba(187, 1, 18, 0.2)" }}
               />
-              <span>Tinggi &gt;200 ({angka(legenda.tinggi)})</span>
+              <span>Tinggi ({angka(legenda.tinggi)})</span>
             </li>
           </ul>
           <span className={styles.legendRule} />
@@ -298,7 +289,7 @@ export default function PetaMap({
         <div className={styles.metaRight}>
           <span className={styles.sync}>
             <img src="/assets/sync-icon.svg" alt="" width={10.667} height={10.667} />
-            <span>Sinkronisasi data: {waktuRelatif(diperbaruiPada)}</span>
+            <span suppressHydrationWarning>Sinkronisasi data: {waktuRelatif(diperbaruiPada)}</span>
           </span>
           <button
             type="button"
@@ -311,64 +302,7 @@ export default function PetaMap({
         </div>
       </div>
 
-      {/* Scenes & quick filter sidebar */}
-      <aside className={styles.scenes}>
-        <div className={styles.scenesHead}>
-          <span className={styles.scenesTitle}>SCENES &amp; LAYERS</span>
-          <span className={styles.liveSync}>Mapbox GL</span>
-        </div>
-        <ul className={styles.sceneList}>
-          {scenes.map((scene) => (
-            <li
-              key={scene.name}
-              className={`${styles.scene} ${scene.active ? styles.sceneActive : ""}`}
-            >
-              <span className={styles.sceneIcon}>
-                <img src={scene.icon} alt="" width={16} height={16} />
-              </span>
-              <span className={styles.sceneBody}>
-                <span className={styles.sceneName}>
-                  {scene.name}
-                  {scene.active && <span className={styles.sceneDot} />}
-                </span>
-                <span className={styles.sceneText}>{scene.text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <form action="/peta" method="get" className={styles.filter}>
-          <input type="hidden" name="kategori" value={kategori} />
-          <span className={styles.filterLabel}>
-            FILTER CEPAT {isDisaster ? "BENCANA" : "PENYAKIT"}
-          </span>
-          <div className={styles.filterRow}>
-            <select
-              aria-label={isDisaster ? "Jenis Bencana" : "Jenis Penyakit"}
-              name="jenis"
-              defaultValue={activeJenis}
-            >
-              <option value="">{isDisaster ? "Semua Jenis Bencana" : "Semua Jenis Penyakit"}</option>
-              {jenisOptions.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <select aria-label="Provinsi" name="provinsi" defaultValue={activeProvinsi}>
-              <option value="">Semua Provinsi</option>
-              {provinsiOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className={styles.filterButton}>
-            Terapkan Filter
-          </button>
-        </form>
-      </aside>
-
+      {/* Scenes & quick filter removed */}
       <LayerPanel value={layerOptions} onChange={setLayerOptions} />
     </section>
   );

@@ -177,7 +177,7 @@ def get_titik_peta(
         _query_titik(
             db,
             (Case.id, Case.project_id, Case.wilayah, Case.latitude, Case.longitude,
-             Case.jumlah_kasus, Case.level_status, Case.is_propagated, Case.rekomendasi,
+             Case.jumlah_kasus, Case.level_status, Case.is_propagated, Case.is_terkendali, Case.rekomendasi,
              Project.kategori, Project.jenis, Project.kabupaten, Project.provinsi),
             kategori, provinsi, kabupaten, q, tingkat, jenis, min_kasus, max_kasus,
         )
@@ -199,7 +199,7 @@ def get_titik_peta(
     legenda = {"rendah": 0, "sedang": 0, "tinggi": 0}
     titik = []
     project_ids_terfilter: set[int] = set()
-    for id_, project_id, wilayah, lat, lon, kasus, level, propagated, rec_kustom, kat, jns, kab, prov in baris:
+    for id_, project_id, wilayah, lat, lon, kasus, level, propagated, terkendali, rec_kustom, kat, jns, kab, prov in baris:
         tingkat_ini = tingkat_titik(level, kasus)
         legenda[tingkat_ini] += 1
         project_ids_terfilter.add(project_id)
@@ -217,6 +217,7 @@ def get_titik_peta(
             "id": id_, "project_id": project_id, "wilayah": wilayah,
             "latitude": lat, "longitude": lon, "jumlah_kasus": kasus, "tingkat": tingkat_ini,
             "hasil_penyebaran": bool(propagated),
+            "is_terkendali": bool(terkendali),
             "kategori": kat_val,
             "jenis": jns,
             "kabupaten_kota": kab,
@@ -269,7 +270,7 @@ def get_hasil_pencarian(
     dasar = _query_titik(
         db,
         (Case.id, Case.project_id, Case.wilayah, Project.kabupaten, Project.provinsi,
-         Project.kategori, Project.jenis, Case.jumlah_kasus, Case.level_status),
+         Project.kategori, Project.jenis, Case.jumlah_kasus, Case.level_status, Case.is_terkendali),
         kategori, provinsi, kabupaten, q, tingkat, jenis, min_kasus, max_kasus,
     )
     total = dasar.count()
@@ -280,7 +281,7 @@ def get_hasil_pencarian(
         .all()
     )
     items = []
-    for id_, project_id, wilayah, kab, prov, kat, jns, kasus, level in baris:
+    for id_, project_id, wilayah, kab, prov, kat, jns, kasus, level, terkendali in baris:
         tingkat_ini = tingkat_titik(level, kasus)
         kat_nilai = kat.value if kat else None
         items.append({
@@ -289,7 +290,9 @@ def get_hasil_pencarian(
             "kategori": kat_nilai, "jenis": jns,
             "kategori_label": label_kategori(kat_nilai, jns),  # contoh: "Penyakit (DBD)"
             "satuan": satuan_kasus(kat_nilai or "penyakit"),
-            "total_kasus": kasus, "tingkat": tingkat_ini, "status": LABEL_TINGKAT[tingkat_ini],
+            "total_kasus": kasus, "tingkat": tingkat_ini,
+            "is_terkendali": bool(terkendali),
+            "status": "Terkendali" if terkendali else LABEL_TINGKAT[tingkat_ini],
         })
     return {
         "total_kecamatan_terpantau": total,
@@ -358,7 +361,8 @@ def get_detail_titik(case_id: int, db: Session = Depends(get_db)):
         "longitude": titik.longitude,
         "jumlah_kasus": titik.jumlah_kasus,
         "tingkat": tingkat,
-        "status": LABEL_TINGKAT[tingkat],
+        "is_terkendali": bool(titik.is_terkendali),
+        "status": "Terkendali" if titik.is_terkendali else LABEL_TINGKAT[tingkat],
         "hasil_penyebaran": bool(titik.is_propagated),
         "asal_penyebaran": asal_penyebaran,
         "peringkat": int(lebih_banyak) + 1,
@@ -401,6 +405,7 @@ def get_rekomendasi_titik(case_id: int, db: Session = Depends(get_db)):
         "kategori": kat,
         "jumlah_kasus": titik.jumlah_kasus,
         "tingkat": tingkat,
-        "status": LABEL_TINGKAT[tingkat],
+        "is_terkendali": bool(titik.is_terkendali),
+        "status": "Terkendali" if titik.is_terkendali else LABEL_TINGKAT[tingkat],
         **rekomendasi_titik(db, titik, kat, tingkat),
     }

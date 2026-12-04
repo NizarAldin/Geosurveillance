@@ -15,6 +15,7 @@ import {
   recalculateCaseStatus,
   resetCaseRekomendasi,
   saveCaseRekomendasi,
+  setCaseTerkendali,
   setProjectLokasi,
   unpublishProject,
   updateProject,
@@ -142,6 +143,23 @@ export async function deleteProjectCaseAction(
     ]);
     revalidateProjectPaths(id);
     return { cases, resume };
+  });
+}
+
+export async function setCaseTerkendaliAction(
+  id: number,
+  caseId: number,
+  isTerkendali: boolean,
+): Promise<ActionResult<{ updated: ProjectCase; cases: ProjectCase[]; resume: ProjectResume }>> {
+  const session = await requireSession(`/project/${id}`);
+  return runAction(async () => {
+    const updated = await setCaseTerkendali(session.token, id, caseId, isTerkendali);
+    const [cases, resume] = await Promise.all([
+      getProjectCases(session.token, id),
+      getProjectResume(session.token, id),
+    ]);
+    revalidateProjectPaths(id);
+    return { updated, cases, resume };
   });
 }
 

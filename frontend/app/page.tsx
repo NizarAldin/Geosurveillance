@@ -1,6 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import GeoMap from "./_components/GeoMap";
+import { getPetaTitik } from "./lib/api/peta";
 import styles from "./page.module.css";
+
+export const dynamic = "force-dynamic";
 
 const steps = [
   {
@@ -56,7 +60,18 @@ const guides = [
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  let titik: Awaited<ReturnType<typeof getPetaTitik>>["titik"] = [];
+  let projects: Awaited<ReturnType<typeof getPetaTitik>>["projects"] = [];
+  try {
+    const res = await getPetaTitik();
+    titik = res.titik;
+    projects = res.projects;
+  } catch {
+    titik = [];
+    projects = [];
+  }
+
   return (
     <div className={styles.page}>
       {/* Header */}
@@ -90,28 +105,7 @@ export default function LandingPage() {
           <div className={styles.mapCanvas}>
             <div className={styles.mapFrame}>
               <div className={styles.mapClip}>
-                <div className={styles.topographic}>
-                  <div className={styles.topographicInner}>
-                    <img
-                      className={styles.topographicImage}
-                      src="/assets/topographic-base.png"
-                      alt=""
-                    />
-                  </div>
-                </div>
-                <img
-                  className={styles.mapFrameImage}
-                  src="/assets/map-frame.svg"
-                  alt=""
-                />
-                <div className={`${styles.pin} ${styles.pinRed}`}>
-                  <span className={styles.pinHalo} />
-                  <span className={styles.pinDot} />
-                </div>
-                <div className={`${styles.pin} ${styles.pinBlue}`}>
-                  <span className={styles.pinHalo} />
-                  <span className={styles.pinDot} />
-                </div>
+                <GeoMap titik={titik} projects={projects} hideDetails />
               </div>
             </div>
           </div>
@@ -252,15 +246,6 @@ export default function LandingPage() {
                     height={13.5}
                   />
                   <span>Buka Peta Interaktif</span>
-                </Link>
-                <Link href="/login" className={styles.ctaSecondary}>
-                  <span>Masuk / Bikin Proyek</span>
-                  <img
-                    src="/assets/icon-arrow.svg"
-                    alt=""
-                    width={10}
-                    height={10}
-                  />
                 </Link>
               </div>
             </div>

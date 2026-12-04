@@ -26,6 +26,7 @@ import {
   recalculateCaseStatusAction,
   resetCaseRekomendasiAction,
   saveCaseRekomendasiAction,
+  setCaseTerkendaliAction,
   setProjectLokasiAction,
   unpublishProjectAction,
   updateProjectAction,
@@ -111,6 +112,7 @@ export default function ProjectDetailClient({
         jumlah_kasus: c.jumlah_kasus,
         tingkat: c.level_status === "merah" ? "tinggi" : c.level_status === "kuning" ? "sedang" : "rendah",
         hasil_penyebaran: Boolean(c.is_propagated),
+        is_terkendali: Boolean(c.is_terkendali),
         kategori: project.kategori ?? "penyakit",
         jenis: project.jenis,
         kabupaten_kota: project.kabupaten,
@@ -259,6 +261,25 @@ export default function ProjectDetailClient({
       setResume(res.data.resume);
       if (selectedCaseId === caseId) setSelectedCaseId(null);
       setNotice("Titik kasus dihapus.");
+    });
+  }
+
+  function handleToggleTerkendali(c: ProjectCase) {
+    clearMessages();
+    const nextValue = !c.is_terkendali;
+    startTransition(async () => {
+      const res = await setCaseTerkendaliAction(project.id, c.id, nextValue);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setCases(res.data.cases);
+      setResume(res.data.resume);
+      setNotice(
+        nextValue
+          ? `Titik ${c.wilayah} ditandai sebagai Terkendali.`
+          : `Status Terkendali pada titik ${c.wilayah} dibatalkan.`,
+      );
     });
   }
 
@@ -726,7 +747,7 @@ export default function ProjectDetailClient({
                     <th>Koordinat</th>
                     <th>Jumlah</th>
                     <th>Status</th>
-                    <th style={{ width: 170 }}>Aksi</th>
+                    <th style={{ width: 280 }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -761,9 +782,32 @@ export default function ProjectDetailClient({
                               : "Rendah (Kuning)"}
                         </span>
                         {c.is_propagated ? <span className={styles.badgeProp}>Penyebaran</span> : null}
+                        {c.is_terkendali ? (
+                          <span className={styles.badgeHijau} style={{ marginLeft: 6 }}>
+                            Terkendali
+                          </span>
+                        ) : null}
                       </td>
                       <td>
                         <div className={styles.btnGroup}>
+                          {c.jumlah_kasus < 50 ? (
+                            <button
+                              type="button"
+                              className={styles.btnSmall}
+                              disabled={isPending}
+                              style={
+                                c.is_terkendali
+                                  ? { background: "#dcfce7", borderColor: "#15803d", color: "#15803d" }
+                                  : undefined
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleTerkendali(c);
+                              }}
+                            >
+                              {c.is_terkendali ? "✓ Terkendali" : "Tandai Terkendali"}
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             className={styles.btnSmall}

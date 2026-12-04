@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models.case import Case
 from app.models.project import Project, StatusProject
 from app.models.user import User
-from app.schemas.case import CaseCreate, CaseResponse
+from app.schemas.case import CaseCreate, CaseResponse, CaseTerkendaliUpdate
 from app.schemas.project import (
     DashboardResponse,
     ProjectCreate,
@@ -145,6 +145,29 @@ def delete_project_titik(
     project.data_diperbarui_pada = datetime.now(timezone.utc)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.patch("/project/{project_id}/titik/{case_id}/terkendali", response_model=CaseResponse)
+def set_project_titik_terkendali(
+    case_id: int,
+    data: CaseTerkendaliUpdate,
+    project: Project = Depends(get_owned_project),
+    db: Session = Depends(get_db),
+):
+    """Tandai titik kasus (< 50 kasus) sebagai Terkendali atau tidak oleh pemilik proyek."""
+    titik = db.query(Case).filter(Case.id == case_id, Case.project_id == project.id).first()
+    if titik is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Titik tidak ditemukan.")
+    if titik.jumlah_kasus >= 50:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Status Terkendali hanya dapat diatur untuk titik dengan jumlah kasus di bawah 50.",
+        )
+    titik.is_terkendali = data.is_terkendali
+    project.data_diperbarui_pada = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(titik)
+    return titik
 
 
 @router.delete("/project/{project_id}", status_code=status.HTTP_204_NO_CONTENT)

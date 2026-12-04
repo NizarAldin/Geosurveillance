@@ -148,12 +148,7 @@ export default function Sidebar({ loggedIn }: { loggedIn: boolean }) {
             <span>Logout</span>
           </button>
         </form>
-      ) : (
-        <Link href="/login" className={styles.logout}>
-          <img src="/assets/nav-logout.svg" alt="" width={20} height={20} />
-          <span>Login Admin</span>
-        </Link>
-      )}
+      ) : null}
     </aside>
   );
 }

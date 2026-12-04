@@ -123,8 +123,9 @@ export default function DashboardMap({ penyakit, bencana }: Props) {
               <div className={styles.dashPopupStats}>
                 <span
                   style={{
-                    color:
-                      detail.tingkat === "tinggi"
+                    color: detail.is_terkendali
+                      ? "#15803d"
+                      : detail.tingkat === "tinggi"
                         ? "#bb0112"
                         : detail.tingkat === "sedang"
                           ? "#f97316"
