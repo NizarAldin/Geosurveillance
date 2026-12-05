@@ -103,7 +103,6 @@ def upload_dataset(
                 jml=b.get("jml"),
                 lab_uji=b.get("lab_uji"),
                 hasil=b.get("hasil"),
-                dibuat_oleh=b.get("dibuat_oleh"),
             )
             for b in baris_data
         ]

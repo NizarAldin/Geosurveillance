@@ -574,8 +574,24 @@ export default function ProjectWizard({
                             {c.id_kasus ?? `KSS-${String(idx + 1).padStart(3, "0")}`}
                           </td>
                           <td>{c.kelurahan_desa ?? c.desa ?? c.wilayah}</td>
-                          <td>{c.latitude.toFixed(6)}</td>
-                          <td>{c.longitude.toFixed(6)}</td>
+                          <td
+                            style={{
+                              fontFamily: "var(--font-jetbrains-mono), monospace",
+                              fontSize: 12,
+                              color: "#64748b",
+                            }}
+                          >
+                            {c.latitude.toFixed(6)}
+                          </td>
+                          <td
+                            style={{
+                              fontFamily: "var(--font-jetbrains-mono), monospace",
+                              fontSize: 12,
+                              color: "#64748b",
+                            }}
+                          >
+                            {c.longitude.toFixed(6)}
+                          </td>
                           <td>
                             <span
                               className={

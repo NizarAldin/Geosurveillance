@@ -423,6 +423,58 @@
   color: #0f172a;
 }
 
+.detailTable th {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #475569;
+  padding: 14px 12px;
+  white-space: nowrap;
+}
+
+.detailTable td {
+  padding: 16px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.detailTable tbody tr:nth-child(odd) {
+  background: rgba(238, 251, 244, 0.2);
+}
+
+.detailHasilPositif {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #ffe4e6;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.detailHasilNegatif {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
 .badgeMerah {
   display: inline-block;
   padding: 2px 8px;

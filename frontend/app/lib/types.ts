@@ -116,7 +116,6 @@ export type ProjectCase = {
   jml?: number | null;
   lab_uji?: string | null;
   hasil?: string | null;
-  dibuat_oleh?: string | null;
 };
 
 export type ProsesPemodelanResult = {

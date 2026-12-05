@@ -83,7 +83,6 @@ def _normalisasi_baris(raw_row: dict[str, object], nomor: int, lat_fallback: flo
     spesimen = _ambil(row, "spesimen")
     lab_uji = _ambil(row, "lab_uji")
     hasil = _ambil(row, "hasil")
-    dibuat_oleh = _ambil(row, "dibuat_oleh", "dibuat_olh")
 
     wilayah = _ambil(row, "wilayah", "kelurahan_desa", "kel_desa", "desa", "kecamatan", "kab_kota")
     if not wilayah:
@@ -142,7 +141,6 @@ def _normalisasi_baris(raw_row: dict[str, object], nomor: int, lat_fallback: flo
         "jml": jumlah_kasus,
         "lab_uji": lab_uji,
         "hasil": hasil,
-        "dibuat_oleh": dibuat_oleh,
     }, None
 
 

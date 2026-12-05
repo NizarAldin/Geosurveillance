@@ -22,6 +22,8 @@ type Props = {
 export default function DashboardMap({ penyakit, bencana }: Props) {
   const map = useRef<GeoMapHandle>(null);
   const [detail, setDetail] = useState<PetaTitikDetail | null>(null);
+  const [zoomedId, setZoomedId] = useState<number | null>(null);
+  const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
   const [layerOptions, setLayerOptions] = useState<Required<MapLayerOptions>>({
@@ -39,7 +41,23 @@ export default function DashboardMap({ penyakit, bencana }: Props) {
     ? `WGS 84 • ${derajat(pusat.pusat_latitude!, "N", "S")}, ${derajat(pusat.pusat_longitude!, "E", "W")}`
     : "WGS 84 • Indonesia";
 
+  async function hoverPoint(id: number, side: "left" | "right") {
+    setHoverSide(side);
+    if (detail?.id === id) return;
+    setLoadingDetail(true);
+    try {
+      const res = await fetch(`/api/peta/titik/${id}`);
+      if (res.ok) {
+        setDetail((await res.json()) as PetaTitikDetail);
+      }
+    } finally {
+      setLoadingDetail(false);
+    }
+  }
+
   async function selectPoint(id: number) {
+    setHoverSide(null);
+    setZoomedId(id);
     setLoadingDetail(true);
     try {
       const res = await fetch(`/api/peta/titik/${id}`);
@@ -58,8 +76,9 @@ export default function DashboardMap({ penyakit, bencana }: Props) {
         className={styles.leaflet}
         titik={allTitik}
         projects={allProjects}
-        selectedId={detail?.id ?? null}
+        selectedId={zoomedId}
         onSelect={selectPoint}
+        onHover={hoverPoint}
         layerOptions={layerOptions}
       />
 
@@ -98,7 +117,16 @@ export default function DashboardMap({ penyakit, bencana }: Props) {
       ) : null}
 
       {loadingDetail || detail ? (
-        <div className={styles.dashPopup}>
+        <div
+          className={styles.dashPopup}
+          style={
+            hoverSide === "left"
+              ? { left: 16, right: "auto", pointerEvents: "none" }
+              : hoverSide === "right"
+                ? { left: "auto", right: 16, pointerEvents: "none" }
+                : undefined
+          }
+        >
           {loadingDetail ? (
             <p className={styles.dashPopupMeta}>Memuat detail titik kasus...</p>
           ) : detail ? (
@@ -111,7 +139,15 @@ export default function DashboardMap({ penyakit, bencana }: Props) {
                     {detail.kategori_label ?? detail.kategori}
                   </span>
                 </div>
-                <button type="button" onClick={() => setDetail(null)} aria-label="Tutup">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDetail(null);
+                    setZoomedId(null);
+                    setHoverSide(null);
+                  }}
+                  aria-label="Tutup"
+                >
                   ×
                 </button>
               </div>

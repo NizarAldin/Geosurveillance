@@ -25,8 +25,15 @@ export default function ProjectDetailClient({
 }: Props) {
   const mapRef = useRef<GeoMapHandle>(null);
   const [selectedCaseId, setSelectedCaseId] = useState<number | null>(null);
+  const [detailCaseId, setDetailCaseId] = useState<number | null>(null);
+  const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [hasilFilter, setHasilFilter] = useState("");
+
+  const activeCase = useMemo(
+    () => initialCases.find((c) => c.id === detailCaseId) ?? null,
+    [initialCases, detailCaseId],
+  );
 
   const mapTitik: PetaTitik[] = useMemo(
     () =>
@@ -74,6 +81,9 @@ export default function ProjectDetailClient({
       }
       if (!q) return true;
       const hay = [
+        c.id_kasus,
+        c.kelurahan_desa,
+        c.status_kasus,
         c.tgl_kirim,
         c.jenis_kiriman,
         c.pengirim,
@@ -84,7 +94,6 @@ export default function ProjectDetailClient({
         c.spesimen,
         c.lab_uji,
         c.hasil,
-        c.dibuat_oleh,
         c.wilayah,
       ]
         .filter(Boolean)
@@ -148,7 +157,15 @@ export default function ProjectDetailClient({
           titik={mapTitik}
           projects={mapProjects}
           selectedId={selectedCaseId}
-          onSelect={(id) => setSelectedCaseId(id)}
+          onSelect={(id) => {
+            setSelectedCaseId(id);
+            setDetailCaseId(id);
+            setHoverSide(null);
+          }}
+          onHover={(id, side) => {
+            setDetailCaseId(id);
+            setHoverSide(side);
+          }}
         />
 
         {/* Left floating map controls */}
@@ -242,6 +259,100 @@ export default function ProjectDetailClient({
             Tinggi
           </span>
         </div>
+
+        {/* Detail Titik Kasus popup on hover / click */}
+        {activeCase ? (
+          <div
+            role="dialog"
+            aria-label="Detail Titik Kasus"
+            style={{
+              position: "absolute",
+              top: 16,
+              left: hoverSide === "left" ? 64 : "auto",
+              right: hoverSide === "left" ? "auto" : 16,
+              zIndex: 4,
+              width: "min(340px, calc(100% - 80px))",
+              padding: "14px 16px",
+              background: "rgba(255, 255, 255, 0.98)",
+              border: "1px solid #e2e8f0",
+              borderRadius: 12,
+              boxShadow: "0 16px 32px rgba(15, 23, 42, 0.16)",
+              pointerEvents: hoverSide ? "none" : "auto",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", color: "#0e682f", textTransform: "uppercase" }}>
+                  Detail Titik Kasus
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
+                  {activeCase.kelurahan_desa ?? activeCase.wilayah}
+                </div>
+                <div style={{ fontSize: 12, color: "#64748b" }}>
+                  {[activeCase.kab_kota ?? initialProject.kabupaten, initialProject.provinsi].filter(Boolean).join(", ")}
+                </div>
+              </div>
+              {!hoverSide ? (
+                <button
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={() => {
+                    setDetailCaseId(null);
+                    setSelectedCaseId(null);
+                    setHoverSide(null);
+                  }}
+                  style={{
+                    border: 0,
+                    background: "transparent",
+                    fontSize: 18,
+                    lineHeight: 1,
+                    color: "#64748b",
+                    cursor: "pointer",
+                    padding: 2,
+                  }}
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <div style={{ padding: "8px 10px", background: "#f8fafc", borderRadius: 8 }}>
+                <div style={{ fontSize: 11, color: "#64748b" }}>Jumlah Laporan</div>
+                <div
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 700,
+                    color:
+                      activeCase.level_status === "merah"
+                        ? "#bb0112"
+                        : activeCase.level_status === "kuning"
+                          ? "#ca8a04"
+                          : "#15803d",
+                  }}
+                >
+                  {angka(activeCase.jumlah_kasus)}
+                </div>
+              </div>
+              <div style={{ padding: "8px 10px", background: "#f8fafc", borderRadius: 8 }}>
+                <div style={{ fontSize: 11, color: "#64748b" }}>Status</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+                  {activeCase.status_kasus ??
+                    (activeCase.level_status === "merah"
+                      ? "Waspada Tinggi"
+                      : activeCase.level_status === "kuning"
+                        ? "Waspada Sedang"
+                        : "Terkendali")}
+                </div>
+              </div>
+              <div style={{ gridColumn: "span 2", padding: "8px 10px", background: "#f8fafc", borderRadius: 8 }}>
+                <div style={{ fontSize: 11, color: "#64748b" }}>Koordinat</div>
+                <div style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: 12, fontWeight: 600, color: "#334155" }}>
+                  {activeCase.latitude.toFixed(4)}, {activeCase.longitude.toFixed(4)}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {/* Read-only data table card (14621:88381) */}
@@ -316,9 +427,14 @@ export default function ProjectDetailClient({
 
         {filteredCases.length > 0 ? (
           <div className={styles.tableWrap} style={{ marginTop: 0 }}>
-            <table className={styles.table}>
+            <table className={`${styles.table} ${styles.detailTable}`}>
               <thead>
                 <tr>
+                  <th>ID KASUS</th>
+                  <th>KELURAHAN / DESA</th>
+                  <th>LATITUDE</th>
+                  <th>LONGITUDE</th>
+                  <th>STATUS KASUS</th>
                   <th>TGL KIRIM</th>
                   <th>JENIS KIRIMAN</th>
                   <th>PENGIRIM</th>
@@ -327,16 +443,22 @@ export default function ProjectDetailClient({
                   <th>KECAMATAN</th>
                   <th>KAB/KOTA</th>
                   <th>SPESIMEN</th>
-                  <th>JML</th>
+                  <th style={{ textAlign: "center" }}>JML</th>
                   <th>LAB UJI</th>
-                  <th>HASIL</th>
-                  <th>DIBUAT OLEH</th>
+                  <th style={{ textAlign: "center" }}>HASIL</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredCases.map((c) => {
+                {filteredCases.map((c, idx) => {
                   const hasilText = c.hasil ?? (c.level_status === "merah" ? "Positif" : "Negatif");
                   const isPositif = hasilText.toLowerCase() === "positif";
+                  const statusKasusText =
+                    c.status_kasus ??
+                    (c.level_status === "merah"
+                      ? "Waspada Tinggi"
+                      : c.level_status === "kuning"
+                        ? "Waspada Sedang"
+                        : "Terkendali");
                   return (
                     <tr
                       key={c.id}
@@ -346,6 +468,47 @@ export default function ProjectDetailClient({
                         background: selectedCaseId === c.id ? "#f0fdf4" : undefined,
                       }}
                     >
+                      <td
+                        style={{
+                          fontFamily: "var(--font-jetbrains-mono), monospace",
+                          fontWeight: 600,
+                          color: "#13653f",
+                        }}
+                      >
+                        {c.id_kasus ?? `KSS-${String(idx + 1).padStart(3, "0")}`}
+                      </td>
+                      <td>{c.kelurahan_desa ?? c.desa ?? c.wilayah}</td>
+                      <td
+                        style={{
+                          fontFamily: "var(--font-jetbrains-mono), monospace",
+                          fontSize: 12,
+                          color: "#64748b",
+                        }}
+                      >
+                        {c.latitude.toFixed(6)}
+                      </td>
+                      <td
+                        style={{
+                          fontFamily: "var(--font-jetbrains-mono), monospace",
+                          fontSize: 12,
+                          color: "#64748b",
+                        }}
+                      >
+                        {c.longitude.toFixed(6)}
+                      </td>
+                      <td>
+                        <span
+                          className={
+                            c.level_status === "merah"
+                              ? styles.badgeMerah
+                              : c.level_status === "kuning"
+                                ? styles.badgeOranye
+                                : styles.badgeHijau
+                          }
+                        >
+                          {statusKasusText}
+                        </span>
+                      </td>
                       <td>{c.tgl_kirim ?? "-"}</td>
                       <td>{c.jenis_kiriman ?? "-"}</td>
                       <td>{c.pengirim ?? "-"}</td>
@@ -354,14 +517,13 @@ export default function ProjectDetailClient({
                       <td>{c.kecamatan ?? "-"}</td>
                       <td>{c.kab_kota ?? initialProject.kabupaten ?? "-"}</td>
                       <td>{c.spesimen ?? "-"}</td>
-                      <td>{angka(c.jml ?? c.jumlah_kasus)}</td>
+                      <td style={{ textAlign: "center" }}>{angka(c.jml ?? c.jumlah_kasus)}</td>
                       <td>{c.lab_uji ?? "-"}</td>
-                      <td>
-                        <span className={isPositif ? styles.badgeMerah : styles.badgeHijau}>
+                      <td style={{ textAlign: "center" }}>
+                        <span className={isPositif ? styles.detailHasilPositif : styles.detailHasilNegatif}>
                           {hasilText}
                         </span>
                       </td>
-                      <td>{c.dibuat_oleh ?? "-"}</td>
                     </tr>
                   );
                 })}

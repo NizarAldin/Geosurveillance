@@ -37,6 +37,8 @@ export default function PetaMap({
   const sectionRef = useRef<HTMLElement>(null);
 
   const [detail, setDetail] = useState<PetaTitikDetail | null>(initialDetail);
+  const [zoomedId, setZoomedId] = useState<number | null>(initialDetail?.id ?? null);
+  const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
   const [layerOptions, setLayerOptions] = useState<Required<MapLayerOptions>>({
@@ -49,9 +51,28 @@ export default function PetaMap({
 
   useEffect(() => {
     setDetail(initialDetail);
+    setZoomedId(initialDetail?.id ?? null);
+    setHoverSide(null);
   }, [initialDetail]);
 
+  async function hoverPoint(id: number, side: "left" | "right") {
+    setHoverSide(side);
+    if (detail?.id === id) return;
+    setLoadingDetail(true);
+    try {
+      const res = await fetch(`/api/peta/titik/${id}`);
+      if (res.ok) {
+        const data = (await res.json()) as PetaTitikDetail;
+        setDetail(data);
+      }
+    } finally {
+      setLoadingDetail(false);
+    }
+  }
+
   async function selectPoint(id: number) {
+    setHoverSide(null);
+    setZoomedId(id);
     setLoadingDetail(true);
     try {
       const res = await fetch(`/api/peta/titik/${id}`);
@@ -68,6 +89,8 @@ export default function PetaMap({
 
   function closeDetail() {
     setDetail(null);
+    setZoomedId(null);
+    setHoverSide(null);
     window.history.replaceState(null, "", basePath);
   }
 
@@ -82,7 +105,7 @@ export default function PetaMap({
   }
 
   const isDisaster = kategori === "bencana";
-  const selectedId = detail?.id ?? null;
+  const selectedId = zoomedId;
 
   return (
     <section id="peta-map" ref={sectionRef} className={styles.mapSection}>
@@ -94,6 +117,7 @@ export default function PetaMap({
           projects={projects}
           selectedId={selectedId}
           onSelect={selectPoint}
+          onHover={hoverPoint}
           layerOptions={layerOptions}
         />
 
@@ -136,13 +160,25 @@ export default function PetaMap({
           </button>
         </div>
 
-        {/* Detail Titik Kasus popup on click */}
-        {loadingDetail ? (
-          <div className={styles.popup}>
-            <p className={styles.popupMeta}>Memuat detail titik kasus...</p>
-          </div>
-        ) : detail ? (
-          <div className={styles.popup} role="dialog" aria-label="Detail Titik Kasus">
+        {/* Detail Titik Kasus popup on hover/click */}
+        {(() => {
+          const popupStyle =
+            hoverSide === "left"
+              ? ({ left: 16, right: "auto", transform: "none", pointerEvents: "none" } as const)
+              : hoverSide === "right"
+                ? ({ left: "auto", right: 64, transform: "none", pointerEvents: "none" } as const)
+                : undefined;
+
+          if (loadingDetail) {
+            return (
+              <div className={styles.popup} style={popupStyle}>
+                <p className={styles.popupMeta}>Memuat detail titik kasus...</p>
+              </div>
+            );
+          }
+          if (!detail) return null;
+          return (
+            <div className={styles.popup} style={popupStyle} role="dialog" aria-label="Detail Titik Kasus">
             <div className={styles.popupTitle}>
               <img src="/assets/popup-shield.svg" alt="" width={12} height={14} />
               <span>Detail Titik Kasus</span>
@@ -236,7 +272,8 @@ export default function PetaMap({
               ))}
             </ul>
           </div>
-        ) : null}
+          );
+        })()}
 
         {/* Legend */}
         <div className={styles.legend}>

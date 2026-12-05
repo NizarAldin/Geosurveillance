@@ -30,6 +30,7 @@ type Props = {
   projects: PetaProject[];
   selectedId?: number | null;
   onSelect?: (id: number) => void;
+  onHover?: (id: number, side: "left" | "right") => void;
   onMapClick?: (lat: number, lng: number) => void;
   pickCenter?: { lat: number; lng: number; radiusKm?: number | null } | null;
   layerOptions?: MapLayerOptions;
@@ -394,6 +395,7 @@ export default function GeoMap({
   projects,
   selectedId = null,
   onSelect,
+  onHover,
   onMapClick,
   pickCenter = null,
   layerOptions = {},
@@ -403,8 +405,8 @@ export default function GeoMap({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const hoverPopupRef = useRef<mapboxgl.Popup | null>(null);
   const onSelectRef = useRef(onSelect);
+  const onHoverRef = useRef(onHover);
   const onMapClickRef = useRef(onMapClick);
   const hideDetailsRef = useRef(hideDetails);
   const latestDataRef = useRef({ titik, projects, selectedId, pickCenter, layerOptions });
@@ -417,6 +419,10 @@ export default function GeoMap({
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
+
+  useEffect(() => {
+    onHoverRef.current = onHover;
+  }, [onHover]);
 
   useEffect(() => {
     onMapClickRef.current = onMapClick;
@@ -685,15 +691,7 @@ export default function GeoMap({
       attributionControl: true,
     });
 
-    const hoverPopup = new mapboxgl.Popup({
-      closeButton: false,
-      closeOnClick: false,
-      offset: 14,
-      maxWidth: "330px",
-    });
-
     mapRef.current = map;
-    hoverPopupRef.current = hoverPopup;
 
     map.on("load", () => {
       if (cancelled) return;
@@ -710,24 +708,16 @@ export default function GeoMap({
       if (hideDetailsRef.current) return;
       map.getCanvas().style.cursor = "pointer";
       const feature = e.features?.[0];
-      if (!feature || feature.geometry.type !== "Point") return;
-      const coords = feature.geometry.coordinates as [number, number];
-      const props = (feature.properties ?? {}) as Record<string, unknown>;
-      hoverPopup.setLngLat(coords).setHTML(buildHoverHtml(props)).addTo(map);
-    });
-
-    map.on("mousemove", LAYER_CASES_CIRCLE, (e) => {
-      if (hideDetailsRef.current) return;
-      const feature = e.features?.[0];
-      if (!feature || feature.geometry.type !== "Point") return;
-      const coords = feature.geometry.coordinates as [number, number];
-      const props = (feature.properties ?? {}) as Record<string, unknown>;
-      hoverPopup.setLngLat(coords).setHTML(buildHoverHtml(props));
+      const id = Number(feature?.properties?.id);
+      if (Number.isFinite(id) && id > 0) {
+        const width = map.getCanvas().clientWidth;
+        const side: "left" | "right" = e.point.x < width / 2 ? "right" : "left";
+        onHoverRef.current?.(id, side);
+      }
     });
 
     map.on("mouseleave", LAYER_CASES_CIRCLE, () => {
       map.getCanvas().style.cursor = onMapClickRef.current ? "crosshair" : "";
-      hoverPopup.remove();
     });
 
     map.on("click", LAYER_CASES_CIRCLE, (e) => {
@@ -756,10 +746,8 @@ export default function GeoMap({
     return () => {
       cancelled = true;
       observer.disconnect();
-      hoverPopup.remove();
       map.remove();
       mapRef.current = null;
-      hoverPopupRef.current = null;
       fittedKey.current = null;
       setMapReady(false);
     };

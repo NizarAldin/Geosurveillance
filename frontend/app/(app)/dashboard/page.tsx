@@ -2,13 +2,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getBerandaPublik } from "../../lib/api/beranda";
-import { query } from "../../lib/api/http";
-import { getPetaHasil, getPetaTitik } from "../../lib/api/peta";
+import { getPetaTitik } from "../../lib/api/peta";
 import { getOwnerDashboard } from "../../lib/api/projects";
 import { angka, waktuRelatif } from "../../lib/format";
 import { requireSession } from "../../lib/session";
 import type { BerandaKategori, Kategori } from "../../lib/types";
 import DashboardMap from "./DashboardMap";
+import InsightWilayahClient from "./InsightWilayahClient";
 import styles from "./dashboard.module.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 };
 
 const FOLDER_COLORS = ["#3b82f6", "#6366f1", "#a855f7", "#0ea5e9", "#14b8a6"];
-const AVATAR_COLORS = ["#a3e635", "#84cc16"];
 
 const KATEGORI_TAMPILAN: Record<
   Kategori,
@@ -67,12 +66,11 @@ const kosong = (kategori: Kategori): BerandaKategori => ({
 export default async function DashboardPage() {
   const session = await requireSession("/dashboard");
 
-  const [publik, milikSaya, petaPenyakit, petaBencana, tertinggi] = await Promise.all([
+  const [publik, milikSaya, petaPenyakit, petaBencana] = await Promise.all([
     getBerandaPublik(),
     getOwnerDashboard(session.token),
     getPetaTitik({ kategori: "penyakit" }),
     getPetaTitik({ kategori: "bencana" }),
-    getPetaHasil({}, 1, 4, "tinggi"),
   ]);
 
   const penyakit = publik.kategori.find((k) => k.kategori === "penyakit") ?? kosong("penyakit");
@@ -135,8 +133,7 @@ export default async function DashboardPage() {
   const sortedProjects = [...milikSaya.projects].sort(
     (a, b) => new Date(waktuUbah(b)).getTime() - new Date(waktuUbah(a)).getTime(),
   );
-  const activities = sortedProjects.slice(0, 12);
-  const featuredProjects = sortedProjects.slice(0, 4);
+  const activities = sortedProjects.slice(0, 13);
 
   const labelAktivitas = (p: {
     status: string;
@@ -144,35 +141,10 @@ export default async function DashboardPage() {
     created_at: string;
   }) => {
     if (!p.data_diperbarui_pada) {
-      return `Baru · ${waktuRelatif(p.created_at)}`;
+      return `Created ${waktuRelatif(p.created_at)}`;
     }
-    const aksi = p.status === "terbit" ? "Aktif" : "Nonaktif / Diedit";
-    return `${aksi} · ${waktuRelatif(p.data_diperbarui_pada)}`;
+    return `Edited ${waktuRelatif(p.data_diperbarui_pada)}`;
   };
-
-  // Insight Wilayah calculations (from real DB data)
-  const topProject =
-    [...milikSaya.projects].sort((a, b) => b.total_kasus - a.total_kasus)[0] ?? null;
-  const insightWilayah =
-    [topProject?.kabupaten, topProject?.provinsi].filter(Boolean).join(", ") || "Seluruh Indonesia";
-  const insightIndikator =
-    topProject?.jenis ??
-    (topProject?.kategori === "bencana" ? "Bencana Alam" : "Surveilans Penyakit");
-  const insightPeriode = topProject
-    ? waktuRelatif(topProject.data_diperbarui_pada ?? topProject.created_at)
-    : "-";
-  const insightTotalLaporan = topProject?.total_kasus ?? totalKasusSemua;
-  const insightSatuan = topProject?.kategori === "bencana" ? "kejadian" : "kasus";
-
-  const chartPoints = [...petaPenyakit.titik, ...petaBencana.titik]
-    .sort((a, b) => b.jumlah_kasus - a.jumlah_kasus)
-    .slice(0, 4);
-  const maxChartVal = chartPoints[0]?.jumlah_kasus || 1;
-  const chartSum = chartPoints.reduce((acc, t) => acc + t.jumlah_kasus, 0);
-
-  const top3Laporan = tertinggi.items.slice(0, 3);
-  const maxTop3Val = top3Laporan[0]?.total_kasus || 1;
-  const top3Sum = top3Laporan.reduce((acc, t) => acc + t.total_kasus, 0);
 
   return (
     <div className={styles.page}>
@@ -231,9 +203,6 @@ export default async function DashboardPage() {
           <div className={`${styles.widget} ${styles.activityWidget}`}>
             <div className={styles.widgetHead}>
               <h3 className={styles.widgetTitle}>Aktivitas Terakhir</h3>
-              <Link href="/project" className={styles.widgetMore}>
-                Semua →
-              </Link>
             </div>
             {activities.length === 0 ? (
               <p className={styles.listMeta}>Belum ada aktivitas proyek.</p>
@@ -243,10 +212,19 @@ export default async function DashboardPage() {
                   <li key={item.id} className={styles.listItem}>
                     <Link href={`/project/${item.id}`} className={styles.listLink}>
                       <span className={styles.listName}>
-                        <span style={{ color: FOLDER_COLORS[index % FOLDER_COLORS.length] }} aria-hidden="true">
-                          📁
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          style={{ color: FOLDER_COLORS[index % FOLDER_COLORS.length], flexShrink: 0 }}
+                          aria-hidden="true"
+                        >
+                          <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4.379a1.5 1.5 0 0 1 1.06.44l1.122 1.12A1.5 1.5 0 0 0 11.12 6H16.5A1.5 1.5 0 0 1 18 7.5v7A1.5 1.5 0 0 1 16.5 16h-13A1.5 1.5 0 0 1 2 14.5v-9Z" />
+                        </svg>
+                        <span className={index === 0 ? styles.listNameStrong : undefined}>
+                          {item.nama}
                         </span>
-                        <span className={index === 0 ? styles.listNameStrong : undefined}>{item.nama}</span>
                       </span>
                       <span className={styles.listMeta}>{labelAktivitas(item)}</span>
                     </Link>
@@ -259,116 +237,10 @@ export default async function DashboardPage() {
       </section>
 
       {/* Insight Wilayah */}
-      <section className={styles.insightSection}>
-        <div className={styles.insightHeader}>
-          <div>
-            <h2 className={styles.insightTitle}>Insight Wilayah</h2>
-            <p className={styles.insightSubtitle}>
-              Lihat perubahan spesifik di wilayah yang perlu diperhatikan
-            </p>
-          </div>
-        </div>
-
-        <div className={styles.insightMetaBar}>
-          <div className={styles.insightMetaCell}>
-            <span className={styles.insightMetaLabel}>Wilayah</span>
-            <span className={styles.insightMetaValue}>{insightWilayah}</span>
-          </div>
-          <div className={styles.insightMetaCell}>
-            <span className={styles.insightMetaLabel}>Indikator</span>
-            <span className={styles.insightMetaValue}>{insightIndikator}</span>
-          </div>
-          <div className={styles.insightMetaCell}>
-            <span className={styles.insightMetaLabel}>Periode</span>
-            <span className={styles.insightMetaValue}>{insightPeriode}</span>
-          </div>
-          <div className={styles.insightMetaCell}>
-            <span className={styles.insightMetaLabel}>Total Laporan</span>
-            <span className={styles.insightMetaValue} style={{ color: "#13653f", fontWeight: 700 }}>
-              {angka(insightTotalLaporan)} {insightSatuan}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.insightTwoCol}>
-          <article className={styles.insightCard}>
-            <div className={styles.insightCardHead}>
-              <h3 className={styles.insightCardTitle}>Tren kasus {insightIndikator}</h3>
-              <p className={styles.insightCardSub}>
-                Empat titik laporan tertinggi di {insightWilayah}
-              </p>
-            </div>
-
-            {chartPoints.length === 0 ? (
-              <p className={styles.listMeta}>Belum ada data titik terbit.</p>
-            ) : (
-              <div className={styles.barChart}>
-                {chartPoints.map((pt, idx) => {
-                  const pct = Math.max(12, Math.round((pt.jumlah_kasus / maxChartVal) * 100));
-                  return (
-                    <div key={pt.id} className={styles.barCol}>
-                      <span className={styles.barNum}>{angka(pt.jumlah_kasus)}</span>
-                      <div
-                        className={`${styles.barPill} ${idx === 0 ? styles.barPillPeak : ""}`}
-                        style={{ height: `${pct}%` }}
-                        title={`${pt.wilayah}: ${pt.jumlah_kasus}`}
-                      />
-                      <span
-                        className={`${styles.barLabel} ${idx === 0 ? styles.barLabelPeak : ""}`}
-                        title={pt.wilayah}
-                      >
-                        {pt.wilayah}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <p className={styles.insightFoot}>
-              Total 4 titik teratas: {angka(chartSum)} laporan
-            </p>
-          </article>
-
-          <article className={styles.insightCard}>
-            <div className={styles.insightCardHead}>
-              <h3 className={styles.insightCardTitle}>Laporan terbanyak</h3>
-              <p className={styles.insightCardSub}>
-                Tiga wilayah dengan laporan tertinggi
-              </p>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {top3Laporan.length === 0 ? (
-                <p className={styles.listMeta}>Belum ada laporan berstatus tinggi.</p>
-              ) : (
-                top3Laporan.map((item) => (
-                  <div key={item.id} className={styles.insightBarRow}>
-                    <div className={styles.insightBarLabel}>
-                      <span>{item.wilayah}</span>
-                      <span>
-                        {angka(item.total_kasus)} {item.satuan}
-                      </span>
-                    </div>
-                    <div className={styles.insightBarTrack}>
-                      <div
-                        className={styles.insightBarFill}
-                        style={{
-                          width: `${Math.max(8, Math.round((item.total_kasus / maxTop3Val) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <p className={styles.insightFoot}>
-              {angka(top3Sum)} dari {angka(totalKasusSemua)} laporan berasal dari tiga wilayah ini
-            </p>
-          </article>
-        </div>
-      </section>
+      <InsightWilayahClient
+        projects={milikSaya.projects}
+        titik={[...petaPenyakit.titik, ...petaBencana.titik]}
+      />
 
       {/* Monitoring categories */}
       <section className={styles.categories}>
@@ -435,81 +307,6 @@ export default async function DashboardPage() {
       </section>
 
       {/* Owner projects list (real DB rows including drafts & published) */}
-      <section className={styles.maps}>
-        {featuredProjects.length === 0 ? <p className={styles.listMeta}>Belum ada proyek di database.</p> : null}
-        {featuredProjects.map((project) => {
-          const tampilan = project.kategori ? KATEGORI_TAMPILAN[project.kategori] : KATEGORI_TAMPILAN.penyakit;
-          const lokasi = [project.kabupaten, project.provinsi].filter(Boolean).join(", ");
-          return (
-            <article key={project.id} className={styles.mapCard}>
-              <div className={styles.mapCardBody}>
-                <div className={styles.mapImage}>
-                  <div className={styles.mapOverlay}>
-                    <span className={styles.mapPill}>
-                      <img
-                        src={tampilan.icon.src}
-                        alt=""
-                        width={tampilan.icon.width}
-                        height={tampilan.icon.height}
-                      />
-                      <span>{project.jenis ?? tampilan.tag}</span>
-                    </span>
-                  </div>
-                </div>
-                <div className={styles.mapMeta}>
-                  <span
-                    className={styles.mapTag}
-                    style={{ background: tampilan.tagBg, color: tampilan.tagColor }}
-                  >
-                    {tampilan.tag}
-                  </span>
-                  <span className={project.status === "terbit" ? styles.pillPublished : styles.pillDraft}>
-                    {project.status === "terbit" ? "Terbit" : "Draft"}
-                  </span>
-                  <span className={styles.mapUpdate}>
-                    • Update {waktuRelatif(project.data_diperbarui_pada ?? project.created_at)}
-                  </span>
-                </div>
-                <h3 className={styles.mapTitle}>{project.nama}</h3>
-                <p className={styles.mapText}>
-                  {project.deskripsi ?? (lokasi || "Belum ada deskripsi")}
-                  {project.deskripsi && lokasi ? ` (${lokasi})` : ""}
-                </p>
-                <div className={styles.strip} style={{ paddingTop: 12 }}>
-                  <span className={styles.stripText}>
-                    {angka(project.jumlah_titik)} titik · {angka(project.total_kasus)}{" "}
-                    {project.kategori === "bencana" ? "kejadian" : "kasus"}
-                  </span>
-                  <span className={styles.stripValue} style={{ color: "#bb0112" }}>
-                    {angka(project.jumlah_merah)} Waspada Tinggi
-                  </span>
-                </div>
-              </div>
-              <div className={styles.mapFoot}>
-                <span>Admin: {project.owner_username ?? "-"}</span>
-                <div className={styles.cardLinks}>
-                  <Link href={`/project/${project.id}`} className={styles.mapLinkSecondary}>
-                    Kelola
-                  </Link>
-                  {project.status === "terbit" ? (
-                    <Link
-                      href={`/peta${query({
-                        kategori: project.kategori ?? "penyakit",
-                        provinsi: project.provinsi,
-                        kabupaten: project.kabupaten,
-                      })}`}
-                      className={styles.mapLink}
-                    >
-                      Detail Peta →
-                    </Link>
-                  ) : null}
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
       {/* Public guide */}
       <section className={styles.guide}>
         <div className={styles.guideInner}>

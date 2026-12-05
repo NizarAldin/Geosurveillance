@@ -28,7 +28,6 @@ class CaseResponse(BaseModel):
     jml: int | None = None
     lab_uji: str | None = None
     hasil: str | None = None
-    dibuat_oleh: str | None = None
 
 
 class CaseTerkendaliUpdate(BaseModel):

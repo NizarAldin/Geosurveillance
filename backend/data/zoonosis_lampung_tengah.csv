@@ -1,33 +1,33 @@
-wilayah,latitude,longitude,jumlah_kasus,tanggal
-Terbanggi Besar,-4.9890,105.2230,310,2026-11-04
-Seputih Banyak,-4.8990,105.2560,120,2026-11-04
-Trimurjo,-5.0210,105.3010,60,2026-11-04
-Gunung Sugih,-4.9380,105.1690,45,2026-11-04
-Bangunrejo,-5.0720,105.2740,30,2026-11-04
-Punggur,-5.0560,105.3360,25,2026-11-04
-Kalirejo,-5.1090,105.1980,12,2026-11-04
-Seputih Raman,-4.8450,105.1520,5,2026-11-04
-Terbanggi Besar,-4.9890,105.2230,380,2026-11-11
-Seputih Banyak,-4.8990,105.2560,180,2026-11-11
-Trimurjo,-5.0210,105.3010,95,2026-11-11
-Gunung Sugih,-4.9380,105.1690,70,2026-11-11
-Bangunrejo,-5.0720,105.2740,55,2026-11-11
-Punggur,-5.0560,105.3360,32,2026-11-11
-Kalirejo,-5.1090,105.1980,18,2026-11-11
-Seputih Raman,-4.8450,105.1520,8,2026-11-11
-Terbanggi Besar,-4.9890,105.2230,450,2026-11-18
-Seputih Banyak,-4.8990,105.2560,260,2026-11-18
-Trimurjo,-5.0210,105.3010,140,2026-11-18
-Gunung Sugih,-4.9380,105.1690,120,2026-11-18
-Bangunrejo,-5.0720,105.2740,80,2026-11-18
-Punggur,-5.0560,105.3360,41,2026-11-18
-Kalirejo,-5.1090,105.1980,22,2026-11-18
-Seputih Raman,-4.8450,105.1520,11,2026-11-18
-Terbanggi Besar,-4.9890,105.2230,560,2026-11-25
-Seputih Banyak,-4.8990,105.2560,520,2026-11-25
-Trimurjo,-5.0210,105.3010,230,2026-11-25
-Gunung Sugih,-4.9380,105.1690,180,2026-11-25
-Bangunrejo,-5.0720,105.2740,125,2026-11-25
-Punggur,-5.0560,105.3360,48,2026-11-25
-Kalirejo,-5.1090,105.1980,30,2026-11-25
-Seputih Raman,-4.8450,105.1520,15,2026-11-25
+ID KASUS,KELURAHAN / DESA,LATITUDE,LONGITUDE,STATUS KASUS,TGL KIRIM,JENIS KIRIMAN,PENGIRIM,PEMILIK / FASKES,DESA,KECAMATAN,KAB/KOTA,SPESIMEN,JML,LAB UJI,HASIL
+KSS-001,Terbanggi Besar,-4.9890,105.2230,Waspada Sedang,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Terbanggi Besar,Terbanggi Besar,Terbanggi Besar,Lampung Tengah,Apusan Darah,310,Labkesda Lampung,Positif
+KSS-002,Seputih Banyak,-4.8990,105.2560,Waspada Sedang,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Banyak,Seputih Banyak,Seputih Banyak,Lampung Tengah,Apusan Darah,120,Labkesda Lampung,Positif
+KSS-003,Trimurjo,-5.0210,105.3010,Waspada Sedang,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Trimurjo,Trimurjo,Trimurjo,Lampung Tengah,Apusan Darah,60,Labkesda Lampung,Positif
+KSS-004,Gunung Sugih,-4.9380,105.1690,Terkendali,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Gunung Sugih,Gunung Sugih,Gunung Sugih,Lampung Tengah,Apusan Darah,45,Labkesda Lampung,Negatif
+KSS-005,Bangunrejo,-5.0720,105.2740,Terkendali,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Bangunrejo,Bangunrejo,Bangunrejo,Lampung Tengah,Apusan Darah,30,Labkesda Lampung,Negatif
+KSS-006,Punggur,-5.0560,105.3360,Terkendali,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Punggur,Punggur,Punggur,Lampung Tengah,Apusan Darah,25,Labkesda Lampung,Negatif
+KSS-007,Kalirejo,-5.1090,105.1980,Terkendali,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Kalirejo,Kalirejo,Kalirejo,Lampung Tengah,Apusan Darah,12,Labkesda Lampung,Negatif
+KSS-008,Seputih Raman,-4.8450,105.1520,Terkendali,2026-11-04,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Raman,Seputih Raman,Seputih Raman,Lampung Tengah,Apusan Darah,5,Labkesda Lampung,Negatif
+KSS-009,Terbanggi Besar,-4.9890,105.2230,Waspada Sedang,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Terbanggi Besar,Terbanggi Besar,Terbanggi Besar,Lampung Tengah,Apusan Darah,380,Labkesda Lampung,Positif
+KSS-010,Seputih Banyak,-4.8990,105.2560,Waspada Sedang,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Banyak,Seputih Banyak,Seputih Banyak,Lampung Tengah,Apusan Darah,180,Labkesda Lampung,Positif
+KSS-011,Trimurjo,-5.0210,105.3010,Waspada Sedang,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Trimurjo,Trimurjo,Trimurjo,Lampung Tengah,Apusan Darah,95,Labkesda Lampung,Positif
+KSS-012,Gunung Sugih,-4.9380,105.1690,Waspada Sedang,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Gunung Sugih,Gunung Sugih,Gunung Sugih,Lampung Tengah,Apusan Darah,70,Labkesda Lampung,Positif
+KSS-013,Bangunrejo,-5.0720,105.2740,Waspada Sedang,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Bangunrejo,Bangunrejo,Bangunrejo,Lampung Tengah,Apusan Darah,55,Labkesda Lampung,Positif
+KSS-014,Punggur,-5.0560,105.3360,Terkendali,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Punggur,Punggur,Punggur,Lampung Tengah,Apusan Darah,32,Labkesda Lampung,Negatif
+KSS-015,Kalirejo,-5.1090,105.1980,Terkendali,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Kalirejo,Kalirejo,Kalirejo,Lampung Tengah,Apusan Darah,18,Labkesda Lampung,Negatif
+KSS-016,Seputih Raman,-4.8450,105.1520,Terkendali,2026-11-11,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Raman,Seputih Raman,Seputih Raman,Lampung Tengah,Apusan Darah,8,Labkesda Lampung,Negatif
+KSS-017,Terbanggi Besar,-4.9890,105.2230,Waspada Sedang,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Terbanggi Besar,Terbanggi Besar,Terbanggi Besar,Lampung Tengah,Apusan Darah,450,Labkesda Lampung,Positif
+KSS-018,Seputih Banyak,-4.8990,105.2560,Waspada Sedang,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Banyak,Seputih Banyak,Seputih Banyak,Lampung Tengah,Apusan Darah,260,Labkesda Lampung,Positif
+KSS-019,Trimurjo,-5.0210,105.3010,Waspada Sedang,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Trimurjo,Trimurjo,Trimurjo,Lampung Tengah,Apusan Darah,140,Labkesda Lampung,Positif
+KSS-020,Gunung Sugih,-4.9380,105.1690,Waspada Sedang,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Gunung Sugih,Gunung Sugih,Gunung Sugih,Lampung Tengah,Apusan Darah,120,Labkesda Lampung,Positif
+KSS-021,Bangunrejo,-5.0720,105.2740,Waspada Sedang,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Bangunrejo,Bangunrejo,Bangunrejo,Lampung Tengah,Apusan Darah,80,Labkesda Lampung,Positif
+KSS-022,Punggur,-5.0560,105.3360,Terkendali,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Punggur,Punggur,Punggur,Lampung Tengah,Apusan Darah,41,Labkesda Lampung,Negatif
+KSS-023,Kalirejo,-5.1090,105.1980,Terkendali,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Kalirejo,Kalirejo,Kalirejo,Lampung Tengah,Apusan Darah,22,Labkesda Lampung,Negatif
+KSS-024,Seputih Raman,-4.8450,105.1520,Terkendali,2026-11-18,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Raman,Seputih Raman,Seputih Raman,Lampung Tengah,Apusan Darah,11,Labkesda Lampung,Negatif
+KSS-025,Terbanggi Besar,-4.9890,105.2230,Waspada Tinggi,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Terbanggi Besar,Terbanggi Besar,Terbanggi Besar,Lampung Tengah,Apusan Darah,560,Labkesda Lampung,Positif
+KSS-026,Seputih Banyak,-4.8990,105.2560,Waspada Tinggi,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Banyak,Seputih Banyak,Seputih Banyak,Lampung Tengah,Apusan Darah,520,Labkesda Lampung,Positif
+KSS-027,Trimurjo,-5.0210,105.3010,Waspada Sedang,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Trimurjo,Trimurjo,Trimurjo,Lampung Tengah,Apusan Darah,230,Labkesda Lampung,Positif
+KSS-028,Gunung Sugih,-4.9380,105.1690,Waspada Sedang,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Gunung Sugih,Gunung Sugih,Gunung Sugih,Lampung Tengah,Apusan Darah,180,Labkesda Lampung,Positif
+KSS-029,Bangunrejo,-5.0720,105.2740,Waspada Sedang,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Bangunrejo,Bangunrejo,Bangunrejo,Lampung Tengah,Apusan Darah,125,Labkesda Lampung,Positif
+KSS-030,Punggur,-5.0560,105.3360,Terkendali,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Punggur,Punggur,Punggur,Lampung Tengah,Apusan Darah,48,Labkesda Lampung,Negatif
+KSS-031,Kalirejo,-5.1090,105.1980,Terkendali,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Kalirejo,Kalirejo,Kalirejo,Lampung Tengah,Apusan Darah,30,Labkesda Lampung,Negatif
+KSS-032,Seputih Raman,-4.8450,105.1520,Terkendali,2026-11-25,Surveilans Aktif,Dinkes Kab. Lampung Tengah,Puskesmas Seputih Raman,Seputih Raman,Seputih Raman,Lampung Tengah,Apusan Darah,15,Labkesda Lampung,Negatif

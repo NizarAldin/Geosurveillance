@@ -38,6 +38,5 @@ class Case(Base):
     jml = Column(Integer, nullable=True)
     lab_uji = Column(String, nullable=True)
     hasil = Column(String, nullable=True)
-    dibuat_oleh = Column(String, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
