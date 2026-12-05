@@ -11,6 +11,7 @@ from app.models.project import Project, StatusProject
 from app.models.user import User
 from app.schemas.case import CaseCreate, CaseResponse, CaseTerkendaliUpdate
 from app.schemas.project import (
+    AmbangResponse,
     DashboardResponse,
     ProjectCreate,
     ProjectLokasi,
@@ -19,7 +20,8 @@ from app.schemas.project import (
     ResumeResponse,
 )
 from app.services.csv_import import tentukan_status
-from app.services.ringkasan import AMBANG_MERAH, cek_kesiapan, hitung_ringkasan_data
+from app.services.pemodelan import terapkan_ambang
+from app.services.ringkasan import AMBANG_KUNING, AMBANG_MERAH, cek_kesiapan, hitung_ringkasan_data
 
 router = APIRouter()
 
@@ -89,6 +91,7 @@ def update_project(
     """Perbarui nama dan deskripsi proyek."""
     project.nama = data.nama
     project.deskripsi = data.deskripsi
+    project.data_diperbarui_pada = datetime.now(timezone.utc)
     db.commit()
     db.refresh(project)
     return project
@@ -257,6 +260,7 @@ def get_resume(
             "nama_file": project.nama_file,
             "diperbarui_pada": project.data_diperbarui_pada,
             **ringkasan,
+            "ambang_kuning": AMBANG_KUNING,
             "ambang_merah": AMBANG_MERAH,
         },
         "siap_terbit": not belum_lengkap,
@@ -271,6 +275,7 @@ def unpublish_project(
 ):
     """Kembalikan project terbit menjadi draft."""
     project.status = StatusProject.draft.value
+    project.data_diperbarui_pada = datetime.now(timezone.utc)
     db.commit()
     db.refresh(project)
     return project
@@ -300,6 +305,16 @@ def publish_project(
         )
 
     project.status = StatusProject.terbit.value
+    project.data_diperbarui_pada = datetime.now(timezone.utc)
     db.commit()
     db.refresh(project)
     return project
+
+
+@router.put("/project/{project_id}/ambang", response_model=AmbangResponse)
+def set_ambang(
+    project: Project = Depends(get_owned_project),
+    db: Session = Depends(get_db),
+):
+    """Hitung ulang status semua titik dari jumlah kasusnya."""
+    return terapkan_ambang(db, project)

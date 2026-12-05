@@ -396,10 +396,8 @@
 
 /* ---------- Public guide ---------- */
 .guideSection {
-  width: calc(100% - 128px);
-  max-width: 1233px;
-  margin: 2px auto 0;
-  padding: 20px 32px 106px;
+  margin-top: 3px;
+  padding: 40px 32px;
   background: #f0fdf4;
 }
 
@@ -408,7 +406,7 @@
   flex-direction: column;
   align-items: center;
   gap: 24px;
-  max-width: 1129px;
+  max-width: 1022px;
   margin: 0 auto;
 }
 
@@ -416,8 +414,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  gap: 4px;
   max-width: 672px;
+  text-align: center;
 }
 
 .guideTitle {
@@ -429,7 +428,6 @@
 }
 
 .guideSubtitle {
-  padding-top: 4px;
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
@@ -505,8 +503,7 @@
   flex-wrap: wrap;
   width: 100%;
   max-width: 1023px;
-  margin-top: -20px;
-  padding: 16px 32px 16px 16px;
+  padding: 17px;
   background: #fff;
   border: 1px solid #0e682f;
   border-radius: 12px;
@@ -516,6 +513,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.helpInfo img {
+  display: block;
+  flex-shrink: 0;
 }
 
 .helpTitle {
@@ -650,13 +652,19 @@
 }
 
 .ctaPrimary {
+  width: 398px;
+  max-width: 100%;
+  height: 60px;
   padding: 14px 24px;
   background: #fff;
   box-shadow:
     0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -2px rgba(0, 0, 0, 0.1);
   color: #13653f;
-  font-weight: 700;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.334;
 }
 
 .ctaSecondary {

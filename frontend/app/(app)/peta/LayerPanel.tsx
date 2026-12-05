@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import type { CSSProperties } from "react";
 import type { MapLayerOptions } from "../../_components/GeoMap";
 import styles from "./peta.module.css";
 
@@ -27,11 +28,12 @@ const toggles = [
 type Props = {
   value: Required<MapLayerOptions>;
   onChange: (next: Required<MapLayerOptions>) => void;
+  style?: CSSProperties;
 };
 
-export default function LayerPanel({ value, onChange }: Props) {
+export default function LayerPanel({ value, onChange, style }: Props) {
   return (
-    <aside className={styles.layerPanel}>
+    <aside className={styles.layerPanel} style={style}>
       <section className={styles.panelSection}>
         <h4 className={styles.panelHeading}>LIGHTING</h4>
         <div className={styles.lightGrid}>

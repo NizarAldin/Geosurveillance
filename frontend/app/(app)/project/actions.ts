@@ -8,6 +8,7 @@ import {
   deleteProject,
   deleteProjectCase,
   getCaseRekomendasi,
+  getProject,
   getProjectCases,
   getProjectResume,
   processProject,
@@ -97,20 +98,23 @@ export async function setProjectLokasiAction(
 export async function uploadProjectCsvAction(
   id: number,
   formData: FormData,
-): Promise<ActionResult<{ upload: UploadResponse; cases: ProjectCase[]; resume: ProjectResume }>> {
+): Promise<
+  ActionResult<{ upload: UploadResponse; project: ProjectResponse; cases: ProjectCase[]; resume: ProjectResume }>
+> {
   const session = await requireSession(`/project/${id}`);
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, error: "Pilih file CSV terlebih dahulu." };
+    return { ok: false, error: "Pilih file CSV, GeoJSON, atau SHP terlebih dahulu." };
   }
   return runAction(async () => {
     const upload = await uploadProjectCSV(session.token, id, file);
-    const [cases, resume] = await Promise.all([
+    const [project, cases, resume] = await Promise.all([
+      getProject(session.token, id),
       getProjectCases(session.token, id),
       getProjectResume(session.token, id),
     ]);
     revalidateProjectPaths(id);
-    return { upload, cases, resume };
+    return { upload, project, cases, resume };
   });
 }
 

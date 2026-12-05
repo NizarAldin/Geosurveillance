@@ -48,7 +48,7 @@ const guides = [
     number: "2",
     title: "Cek Kode Warna Indikator",
     description:
-      "Identifikasi status risiko: Titik Merah (Tinggi > 200 kasus), Oranye (Sedang 51–199 kasus), dan Kuning (Rendah < 50 kasus).",
+      "Identifikasi status risiko: Titik Merah (Waspada Tinggi / Kedaruratan) dan Hijau (Rendah / Terkendali).",
     className: styles.guideCardTwo,
   },
   {

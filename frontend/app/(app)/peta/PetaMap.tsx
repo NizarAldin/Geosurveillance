@@ -9,7 +9,7 @@ import LayerPanel from "./LayerPanel";
 import styles from "./peta.module.css";
 
 type Props = {
-  kategori: Kategori;
+  kategori?: Kategori;
   titik: PetaTitik[];
   projects: PetaProject[];
   legenda: { rendah: number; sedang?: number; tinggi: number };
@@ -38,6 +38,7 @@ export default function PetaMap({
 
   const [detail, setDetail] = useState<PetaTitikDetail | null>(initialDetail);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [showLayers, setShowLayers] = useState(false);
   const [layerOptions, setLayerOptions] = useState<Required<MapLayerOptions>>({
     lighting: "day",
     theme: "default",
@@ -125,6 +126,14 @@ export default function PetaMap({
               <img src="/assets/map-ctrl-minus.svg" alt="" width={11.667} height={1.667} />
             </button>
           </div>
+          <button
+            type="button"
+            className={styles.controlSingle}
+            aria-label="Opsi Layer Peta"
+            onClick={() => setShowLayers((prev) => !prev)}
+          >
+            <img src="/assets/map-layers.svg" alt="" width={15} height={16} />
+          </button>
         </div>
 
         {/* Detail Titik Kasus popup on click */}
@@ -139,13 +148,7 @@ export default function PetaMap({
               <span>Detail Titik Kasus</span>
               <span
                 className={`${styles.popupBadge} ${detail.tingkat === "tinggi" ? styles.popupBadgeHigh : styles.popupBadgeLow}`}
-                style={
-                  detail.is_terkendali
-                    ? { background: "#15803d" }
-                    : detail.tingkat === "sedang"
-                      ? { background: "#f97316" }
-                      : undefined
-                }
+                style={detail.tingkat === "sedang" ? { background: "#ca8a04" } : undefined}
               >
                 {detail.status}
               </span>
@@ -164,16 +167,15 @@ export default function PetaMap({
 
             <div className={styles.detailGrid}>
               <div className={styles.detailStat}>
-                <span>Jumlah {detail.satuan}</span>
+                <span>Jumlah Laporan</span>
                 <strong
                   style={{
-                    color: detail.is_terkendali
-                      ? "#15803d"
-                      : detail.tingkat === "tinggi"
+                    color:
+                      detail.tingkat === "tinggi"
                         ? "#bb0112"
                         : detail.tingkat === "sedang"
-                          ? "#f97316"
-                          : "#ca8a04",
+                          ? "#ca8a04"
+                          : "#15803d",
                   }}
                 >
                   {angka(detail.jumlah_kasus)} {detail.satuan}
@@ -248,28 +250,21 @@ export default function PetaMap({
                 className={styles.legendDot}
                 style={{ background: "#15803d", boxShadow: "0 0 0 2px rgba(21, 128, 61, 0.22)" }}
               />
-              <span>Terkendali</span>
+              <span>Rendah</span>
             </li>
             <li>
               <span
                 className={styles.legendDot}
                 style={{ background: "#eab308", boxShadow: "0 0 0 2px rgba(234, 179, 8, 0.25)" }}
               />
-              <span>Rendah ({angka(legenda.rendah)})</span>
-            </li>
-            <li>
-              <span
-                className={styles.legendDot}
-                style={{ background: "#f97316", boxShadow: "0 0 0 2px rgba(249, 115, 22, 0.22)" }}
-              />
-              <span>Sedang ({angka(legenda.sedang ?? 0)})</span>
+              <span>Sedang</span>
             </li>
             <li>
               <span
                 className={styles.legendDot}
                 style={{ background: "#bb0112", boxShadow: "0 0 0 2px rgba(187, 1, 18, 0.2)" }}
               />
-              <span>Tinggi ({angka(legenda.tinggi)})</span>
+              <span>Tinggi</span>
             </li>
           </ul>
           <span className={styles.legendRule} />
@@ -281,7 +276,11 @@ export default function PetaMap({
         <div className={styles.metaLeft}>
           <span className={styles.liveDot} />
           <span className={styles.metaActive}>
-            {isDisaster ? "PETA PERSEBARAN BENCANA AKTIF" : "PETA PERSEBARAN PENYAKIT AKTIF"}
+            {kategori === "bencana"
+              ? "PETA PERSEBARAN BENCANA AKTIF"
+              : kategori === "penyakit"
+                ? "PETA PERSEBARAN PENYAKIT AKTIF"
+                : "PEMANTAUAN SPASIAL AKTIF"}
           </span>
           <span className={styles.metaSep}>|</span>
           <span className={styles.metaText}>Fokus Wilayah Terpilih: {fokus}</span>
@@ -303,7 +302,7 @@ export default function PetaMap({
       </div>
 
       {/* Scenes & quick filter removed */}
-      <LayerPanel value={layerOptions} onChange={setLayerOptions} />
+      {showLayers ? <LayerPanel value={layerOptions} onChange={setLayerOptions} /> : null}
     </section>
   );
 }

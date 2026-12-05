@@ -1,12 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { query as queryString } from "../../lib/api/http";
 import { listProjects } from "../../lib/api/projects";
-import { angka, waktuRelatif } from "../../lib/format";
+import { waktuRelatif } from "../../lib/format";
 import { requireSession } from "../../lib/session";
-import type { StatusProject } from "../../lib/types";
 import FilterSelect from "./FilterSelect";
+import ProjectCardMenu from "./ProjectCardMenu";
 import styles from "./project.module.css";
 
 export const metadata: Metadata = {
@@ -14,12 +13,10 @@ export const metadata: Metadata = {
 };
 
 const statusOptions = [
-  { value: "", label: "Semua Status" },
-  { value: "draft", label: "Draft" },
-  { value: "terbit", label: "Terbit" },
+  { value: "", label: "Semua Proyek" },
+  { value: "terbit", label: "Proyek Aktif" },
+  { value: "draft", label: "Proyek Nonaktif" },
 ];
-
-const statusLabel: Record<StatusProject, string> = { draft: "Draft", terbit: "Terbit" };
 
 export default async function ProjectListPage({
   searchParams,
@@ -55,15 +52,12 @@ export default async function ProjectListPage({
             />
           </label>
           <FilterSelect name="status" defaultValue={status} options={statusOptions} />
-          <Link href="/project/new" className={styles.createBtn}>
-            + Buat Proyek Baru
-          </Link>
         </form>
       </div>
 
       {projects.length === 0 ? (
         <p className={styles.empty}>
-          {q || status ? "Tidak ada proyek yang cocok." : "Belum ada proyek. Klik '+ Buat Proyek Baru' untuk memulai."}
+          {q || status ? "Tidak ada proyek yang cocok." : "Belum ada proyek."}
         </p>
       ) : (
         <div className={styles.grid}>
@@ -72,21 +66,11 @@ export default async function ProjectListPage({
               <div>
                 <div className={styles.cardHead}>
                   <h2 className={styles.cardTitle}>{project.nama}</h2>
-                  <Link href={`/project/${project.id}`} className={styles.more} aria-label="Kelola proyek">
-                    <img src="/assets/project-more.svg" alt="" width={16} height={16} />
-                  </Link>
-                </div>
-
-                <div className={styles.badges}>
-                  <span className={project.status === "terbit" ? styles.badgeTerbit : styles.badgeDraft}>
-                    {statusLabel[project.status]}
-                  </span>
-                  {project.kategori ? (
-                    <span className={styles.badgeCat}>
-                      {project.kategori === "bencana" ? "Bencana" : "Penyakit"}
-                      {project.jenis ? ` · ${project.jenis}` : ""}
-                    </span>
-                  ) : null}
+                  <ProjectCardMenu
+                    projectId={project.id}
+                    projectName={project.nama}
+                    status={project.status}
+                  />
                 </div>
 
                 <div
@@ -110,10 +94,6 @@ export default async function ProjectListPage({
                     <img src="/assets/project-clock.svg" alt="" width={10.95} height={14} />
                     {waktuRelatif(project.data_diperbarui_pada ?? project.created_at)}
                   </span>
-                  <span className={styles.metaPeople}>
-                    <img src="/assets/project-person.svg" alt="" width={12.72} height={14} />
-                    {angka(project.jumlah_titik)} Titik · {angka(project.total_kasus)}
-                  </span>
                 </div>
               </div>
 
@@ -121,18 +101,6 @@ export default async function ProjectListPage({
                 <Link href={`/project/${project.id}`} className={styles.open}>
                   Lihat Proyek
                 </Link>
-                {project.status === "terbit" ? (
-                  <Link
-                    href={`/peta${queryString({
-                      kategori: project.kategori,
-                      provinsi: project.provinsi,
-                      kabupaten: project.kabupaten,
-                    })}`}
-                    className={styles.openSecondary}
-                  >
-                    Peta
-                  </Link>
-                ) : null}
               </div>
             </article>
           ))}

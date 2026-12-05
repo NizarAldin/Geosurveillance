@@ -559,26 +559,32 @@
 }
 
 .greenCardTitle {
-  font-size: 32px;
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-size: 36px;
   font-weight: 700;
   line-height: 40px;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.9px;
   color: #fff;
 }
 
 .greenCardDesc {
   margin-top: 8px;
-  margin-bottom: 24px;
-  font-size: 15px;
+  margin-bottom: 28px;
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-size: 16px;
+  font-weight: 400;
   line-height: 24px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #d1fae5;
+  max-width: 896px;
 }
 
 .greenLabel {
   display: block;
-  font-size: 15px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 22px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
   color: #fff;
   margin-bottom: 8px;
 }
@@ -590,9 +596,10 @@
   padding: 11px 16px;
   border: 1px solid #0e682f;
   border-radius: 10px;
-  font-family: inherit;
+  font-family: var(--font-inter), sans-serif;
   font-size: 14px;
-  color: #0f172a;
+  font-weight: 500;
+  color: #0e682f;
   background: #fff;
   outline: none;
 }
@@ -686,9 +693,10 @@
 .whitePanel {
   background: #fff;
   color: #0f172a;
-  border-radius: 16px;
-  padding: 22px 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border: 1px solid #f1f5f9;
+  border-radius: 24px;
+  padding: 28px 32px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
 }
 
 .whitePanel + .whitePanel {
@@ -715,15 +723,28 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
-  font-size: 14px;
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 22.5px;
   color: #fff;
 }
 
+.dataRequiredMark {
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22.5px;
+  color: #6ee7b7;
+}
+
 .dataFormatHint {
+  font-family: var(--font-jetbrains-mono), monospace;
   font-size: 12px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  color: #a7f3d0;
 }
 
 .resumeList {
@@ -750,20 +771,30 @@
 }
 
 .resumeKey {
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.15px;
+  color: #000;
   margin-bottom: 4px;
 }
 
 .resumeVal {
+  font-family: var(--font-inter), sans-serif;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.15px;
   color: #0f172a;
 }
 
 .resumeSub {
-  font-size: 13px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.57;
+  letter-spacing: 0.1px;
   color: #64748b;
   margin-top: 2px;
 }
@@ -772,23 +803,241 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  border: 1px solid rgba(167, 243, 208, 0.6);
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
   font-size: 12px;
   font-weight: 600;
-  background: #dcfce7;
-  color: #15803d;
+  background: #ecfdf5;
+  color: #047857;
   white-space: nowrap;
 }
 
 .resumeRadius {
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  font-family: var(--font-jetbrains-mono), monospace;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   background: #f1f5f9;
   color: #334155;
   white-space: nowrap;
+}
+
+/* Searchable Region Combobox */
+.comboWrap {
+  position: relative;
+}
+
+.comboMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+  padding: 4px;
+}
+
+.comboItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.comboItem:hover,
+.comboItemActive {
+  background: #ecfdf5;
+  color: #13653f;
+  font-weight: 600;
+}
+
+.comboEmpty {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Dropzone & File Bar */
+.dropzoneClickable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.dropzoneClickable:hover,
+.dropzoneDragging {
+  border-color: #13653f;
+  background: #f0fdf4;
+}
+
+.dropzoneIconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: #ecfdf5;
+}
+
+.dropzoneTitle {
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22.5px;
+  color: #1e293b;
+}
+
+.dropzoneSubtitle {
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #64748b;
+}
+
+.fileBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fileIconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(209, 250, 229, 0.6);
+  color: #13653f;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.btnRedOutline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid #ef4444;
+  background: #fff;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnRedOutline:hover {
+  background: #fef2f2;
+}
+
+/* Cancel Confirmation Modal (14614:88176) */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modalTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #13653f;
+  margin-bottom: 24px;
+}
+
+.modalActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.modalBtnCancel {
+  min-width: 130px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: 1px solid #ef4444;
+  background: #fff;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modalBtnCancel:hover {
+  background: #fef2f2;
+}
+
+.modalBtnContinue {
+  min-width: 130px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: 1px solid #13653f;
+  background: #13653f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modalBtnContinue:hover {
+  background: #0e4f31;
 }

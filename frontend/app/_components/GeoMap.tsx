@@ -8,7 +8,7 @@ import type { PetaProject, PetaTitik } from "../lib/types";
 const INDONESIA_CENTER: [number, number] = [118.0, -2.5];
 const INDONESIA_ZOOM = 4.3;
 
-const COLOR = { tinggi: "#bb0112", sedang: "#f97316", rendah: "#eab308", terkendali: "#15803d" } as const;
+const COLOR = { tinggi: "#bb0112", sedang: "#eab308", rendah: "#15803d" } as const;
 
 export type MapLayerOptions = {
   lighting?: "dawn" | "day" | "dusk" | "night";
@@ -335,21 +335,10 @@ function buildHoverHtml(props: Record<string, unknown>): string {
   const jumlah = Number(props.jumlah_kasus ?? 0).toLocaleString("id-ID");
   const satuan = kategori === "Bencana" ? "kejadian" : "kasus";
   const tingkat = String(props.tingkat ?? "rendah");
-  const isTerkendali = Boolean(props.is_terkendali);
-  const badgeColor = isTerkendali
-    ? "#15803d"
-    : tingkat === "tinggi"
-      ? "#bb0112"
-      : tingkat === "sedang"
-        ? "#f97316"
-        : "#ca8a04";
-  const badgeLabel = isTerkendali
-    ? "Terkendali"
-    : tingkat === "tinggi"
-      ? "Tinggi"
-      : tingkat === "sedang"
-        ? "Sedang"
-        : "Rendah";
+  const badgeColor =
+    tingkat === "tinggi" ? "#bb0112" : tingkat === "sedang" ? "#ca8a04" : "#15803d";
+  const badgeLabel =
+    tingkat === "tinggi" ? "Tinggi" : tingkat === "sedang" ? "Sedang" : "Rendah";
 
   const peringatan = String(props.rec_peringatan ?? "").trim();
   let tindakanList: string[] = [];
@@ -580,18 +569,13 @@ export default function GeoMap({
             15,
           ],
           "circle-color": [
-            "case",
-            ["==", ["get", "is_terkendali"], true],
-            COLOR.terkendali,
-            [
-              "match",
-              ["get", "tingkat"],
-              "tinggi",
-              COLOR.tinggi,
-              "sedang",
-              COLOR.sedang,
-              COLOR.rendah,
-            ],
+            "match",
+            ["get", "tingkat"],
+            "tinggi",
+            COLOR.tinggi,
+            "sedang",
+            COLOR.sedang,
+            COLOR.rendah,
           ],
           "circle-opacity": 0.94,
           "circle-stroke-width": [

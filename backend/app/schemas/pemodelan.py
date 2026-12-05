@@ -2,10 +2,14 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 class ProsesResponse(BaseModel):
+    ambang_kuning: int = 50
+    ambang_merah: int = 500
     jarak_km: float
     jumlah_titik: int
     merah_asli: int
     merah_hasil_penyebaran: int
+    kuning: int = 0
+    kuning_hasil_penyebaran: int = 0
     hijau: int
     titik_direkomendasi: int
     dilewati_manual: int

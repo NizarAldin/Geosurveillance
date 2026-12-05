@@ -135,8 +135,20 @@ export default async function DashboardPage() {
   const sortedProjects = [...milikSaya.projects].sort(
     (a, b) => new Date(waktuUbah(b)).getTime() - new Date(waktuUbah(a)).getTime(),
   );
-  const activities = sortedProjects.slice(0, 5);
+  const activities = sortedProjects.slice(0, 12);
   const featuredProjects = sortedProjects.slice(0, 4);
+
+  const labelAktivitas = (p: {
+    status: string;
+    data_diperbarui_pada: string | null;
+    created_at: string;
+  }) => {
+    if (!p.data_diperbarui_pada) {
+      return `Baru · ${waktuRelatif(p.created_at)}`;
+    }
+    const aksi = p.status === "terbit" ? "Aktif" : "Nonaktif / Diedit";
+    return `${aksi} · ${waktuRelatif(p.data_diperbarui_pada)}`;
+  };
 
   // Insight Wilayah calculations (from real DB data)
   const topProject =
@@ -181,11 +193,7 @@ export default async function DashboardPage() {
             <span className={styles.plus} aria-hidden="true">
               +
             </span>
-            <span>Buat Proyek Baru</span>
-          </Link>
-          <Link href="/project" className={styles.joinButton}>
-            <img src="/assets/icon-people.svg" alt="" width={24} height={24} />
-            <span>Kelola Proyek ({angka(milikSaya.total_project)})</span>
+            <span>Buat Proyek</span>
           </Link>
         </div>
       </section>
@@ -220,17 +228,17 @@ export default async function DashboardPage() {
         </div>
 
         <div className={styles.widgets}>
-          <div className={styles.widget}>
+          <div className={`${styles.widget} ${styles.activityWidget}`}>
             <div className={styles.widgetHead}>
-              <h3 className={styles.widgetTitle}>Proyek Terbaru</h3>
+              <h3 className={styles.widgetTitle}>Aktivitas Terakhir</h3>
               <Link href="/project" className={styles.widgetMore}>
                 Semua →
               </Link>
             </div>
             {activities.length === 0 ? (
-              <p className={styles.listMeta}>Belum ada proyek.</p>
+              <p className={styles.listMeta}>Belum ada aktivitas proyek.</p>
             ) : (
-              <ul className={styles.list}>
+              <ul className={`${styles.list} ${styles.activityList}`}>
                 {activities.map((item, index) => (
                   <li key={item.id} className={styles.listItem}>
                     <Link href={`/project/${item.id}`} className={styles.listLink}>
@@ -240,51 +248,7 @@ export default async function DashboardPage() {
                         </span>
                         <span className={index === 0 ? styles.listNameStrong : undefined}>{item.nama}</span>
                       </span>
-                      <span className={styles.listMeta}>
-                        <span className={item.status === "terbit" ? styles.pillPublished : styles.pillDraft}>
-                          {item.status === "terbit" ? "Terbit" : "Draft"}
-                        </span>{" "}
-                        {waktuRelatif(waktuUbah(item))}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className={styles.widget}>
-            <div className={styles.widgetHead}>
-              <h3 className={styles.widgetTitle}>Titik Waspada Tertinggi</h3>
-              <Link href="/peta?kategori=penyakit&tingkat=tinggi" className={styles.widgetMore}>
-                Peta →
-              </Link>
-            </div>
-            {tertinggi.items.length === 0 ? (
-              <p className={styles.listMeta}>Belum ada titik berstatus Tinggi.</p>
-            ) : (
-              <ul className={styles.list}>
-                {tertinggi.items.map((titik, index) => (
-                  <li key={titik.id} className={styles.listItem}>
-                    <Link
-                      href={`/peta${query({ kategori: titik.kategori ?? "penyakit", aksi: titik.id })}`}
-                      className={styles.listLink}
-                    >
-                      <span className={styles.listName}>
-                        <span
-                          className={styles.avatar}
-                          style={{ background: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
-                        >
-                          {titik.wilayah.slice(0, 2).toUpperCase()}
-                        </span>
-                        <span className={styles.email}>
-                          {titik.wilayah}
-                          {titik.kabupaten_kota ? `, ${titik.kabupaten_kota}` : ""}
-                        </span>
-                      </span>
-                      <span className={styles.listMeta}>
-                        {angka(titik.total_kasus)} {titik.satuan}
-                      </span>
+                      <span className={styles.listMeta}>{labelAktivitas(item)}</span>
                     </Link>
                   </li>
                 ))}
@@ -303,9 +267,6 @@ export default async function DashboardPage() {
               Lihat perubahan spesifik di wilayah yang perlu diperhatikan
             </p>
           </div>
-          <Link href="/peta?kategori=penyakit" className={styles.widgetMore}>
-            Buka Peta Lengkap →
-          </Link>
         </div>
 
         <div className={styles.insightMetaBar}>
@@ -323,7 +284,7 @@ export default async function DashboardPage() {
           </div>
           <div className={styles.insightMetaCell}>
             <span className={styles.insightMetaLabel}>Total Laporan</span>
-            <span className={styles.insightMetaValue}>
+            <span className={styles.insightMetaValue} style={{ color: "#13653f", fontWeight: 700 }}>
               {angka(insightTotalLaporan)} {insightSatuan}
             </span>
           </div>
@@ -331,7 +292,7 @@ export default async function DashboardPage() {
 
         <div className={styles.insightTwoCol}>
           <article className={styles.insightCard}>
-            <div>
+            <div className={styles.insightCardHead}>
               <h3 className={styles.insightCardTitle}>Tren kasus {insightIndikator}</h3>
               <p className={styles.insightCardSub}>
                 Empat titik laporan tertinggi di {insightWilayah}
@@ -352,7 +313,10 @@ export default async function DashboardPage() {
                         style={{ height: `${pct}%` }}
                         title={`${pt.wilayah}: ${pt.jumlah_kasus}`}
                       />
-                      <span className={styles.barLabel} title={pt.wilayah}>
+                      <span
+                        className={`${styles.barLabel} ${idx === 0 ? styles.barLabelPeak : ""}`}
+                        title={pt.wilayah}
+                      >
                         {pt.wilayah}
                       </span>
                     </div>
@@ -367,7 +331,7 @@ export default async function DashboardPage() {
           </article>
 
           <article className={styles.insightCard}>
-            <div>
+            <div className={styles.insightCardHead}>
               <h3 className={styles.insightCardTitle}>Laporan terbanyak</h3>
               <p className={styles.insightCardSub}>
                 Tiga wilayah dengan laporan tertinggi
@@ -413,10 +377,6 @@ export default async function DashboardPage() {
             <img src="/assets/section-icon.svg" alt="" width={15} height={15} />
             <h2 className={styles.badgeTitle}>Kategori Pemantauan</h2>
           </div>
-          <Link href="/peta?kategori=penyakit" className={styles.moreButton}>
-            <span>Buka Peta Publik</span>
-            <img src="/assets/icon-navigate-next.svg" alt="" width={24} height={24} />
-          </Link>
         </div>
 
         <div className={styles.categoryGrid}>

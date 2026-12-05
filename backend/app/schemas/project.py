@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.project import KategoriProject, StatusProject
+from app.services.csv_import import AMBANG_KUNING, AMBANG_MERAH
 
 class ProjectCreate(BaseModel):
     """Profil Proyek."""
@@ -35,6 +36,16 @@ class ProjectLokasi(BaseModel):
         return " ".join(v.split()) or None
 
 
+class AmbangResponse(BaseModel):
+    ambang_kuning: int
+    ambang_merah: int
+    jumlah_titik: int
+    jumlah_merah: int
+    jumlah_kuning: int
+    jumlah_hijau: int
+    penyebaran_direset: int
+
+
 class ProjectResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -48,6 +59,8 @@ class ProjectResponse(BaseModel):
     latitude: float | None
     longitude: float | None
     radius_km: float | None
+    ambang_kuning: int = AMBANG_KUNING
+    ambang_merah: int = AMBANG_MERAH
     status: StatusProject
     nama_file: str | None
     data_diperbarui_pada: datetime | None
@@ -85,7 +98,9 @@ class ResumeFile(BaseModel):
     jumlah_titik: int
     total_kasus: int
     jumlah_merah: int
+    jumlah_kuning: int = 0
     jumlah_hijau: int
+    ambang_kuning: int = AMBANG_KUNING
     ambang_merah: int
 
 

@@ -14,6 +14,21 @@ class CaseResponse(BaseModel):
     rekomendasi: str | None
     is_propagated: bool = False
     is_terkendali: bool = False
+    id_kasus: str | None = None
+    kelurahan_desa: str | None = None
+    status_kasus: str | None = None
+    tgl_kirim: str | None = None
+    jenis_kiriman: str | None = None
+    pengirim: str | None = None
+    pemilik_faskes: str | None = None
+    desa: str | None = None
+    kecamatan: str | None = None
+    kab_kota: str | None = None
+    spesimen: str | None = None
+    jml: int | None = None
+    lab_uji: str | None = None
+    hasil: str | None = None
+    dibuat_oleh: str | None = None
 
 
 class CaseTerkendaliUpdate(BaseModel):
@@ -35,5 +50,7 @@ class UploadResponse(BaseModel):
     jumlah_titik: int
     total_kasus: int
     jumlah_merah: int
+    jumlah_kuning: int = 0
     jumlah_hijau: int
+    ambang_kuning: int = 50
     ambang_merah: int

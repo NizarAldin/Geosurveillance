@@ -10,6 +10,7 @@ import {
   getTitikDetail,
 } from "../../lib/api/peta";
 import { angka } from "../../lib/format";
+import { getSession } from "../../lib/session";
 import type { Kategori, Tingkat } from "../../lib/types";
 import PetaFilters from "./PetaFilters";
 import PetaMap from "./PetaMap";
@@ -41,8 +42,8 @@ function parseOptionalInt(raw?: string): number | undefined {
 export default async function PetaPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
 
-  // Enforce strict separation: always either "penyakit" OR "bencana", never both at once.
-  const kategori: Kategori = sp.kategori === "bencana" ? "bencana" : "penyakit";
+  const kategori: Kategori | undefined =
+    sp.kategori === "bencana" ? "bencana" : sp.kategori === "penyakit" ? "penyakit" : undefined;
   const tingkat: Tingkat | undefined =
     sp.tingkat === "tinggi" || sp.tingkat === "sedang" || sp.tingkat === "rendah"
       ? sp.tingkat
@@ -76,7 +77,8 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
     }
   };
 
-  const [opsi, ringkasan, petaTitik, hasil, initialDetail] = await Promise.all([
+  const [session, opsi, ringkasan, petaTitik, hasil, initialDetail] = await Promise.all([
+    getSession(),
     load(getPetaOpsi(filter.provinsi, kategori)),
     load(getPetaRingkasan(filter)),
     load(getPetaTitik(filter)),
@@ -95,25 +97,20 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
   const fokus = fokusParts.length > 0 ? fokusParts.join(" · ") : "Semua Wilayah";
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} style={session ? { paddingTop: 24 } : undefined}>
       {backendDown ? (
         <p className={styles.notice} role="alert">
           Data peta tidak dapat dimuat. Pastikan backend berjalan, lalu muat ulang halaman.
         </p>
       ) : null}
 
-      {/* Separated Map Mode Tabs + Search + Area/Category/Case-Size Filters */}
+      {/* Search + 3 Filters (Kategori, Provinsi, Kabupaten) */}
       <PetaFilters
-        key={`${filter.kategori}|${filter.q}|${filter.jenis}|${filter.provinsi}|${filter.kabupaten}|${filter.tingkat}|${minKasus ?? ""}|${maxKasus ?? ""}`}
+        key={`${filter.kategori ?? "all"}|${filter.q ?? ""}|${filter.provinsi ?? ""}|${filter.kabupaten ?? ""}`}
         q={filter.q ?? ""}
         kategori={kategori}
-        jenis={filter.jenis ?? ""}
         provinsi={filter.provinsi ?? ""}
         kabupaten={filter.kabupaten ?? ""}
-        tingkat={filter.tingkat ?? ""}
-        minKasus={minKasus !== undefined ? String(minKasus) : ""}
-        maxKasus={maxKasus !== undefined ? String(maxKasus) : ""}
-        jenisOptions={opsi?.jenis ?? []}
         provinsiOptions={opsi?.provinsi ?? []}
         kabupatenOptions={opsi?.kabupaten ?? []}
       />
@@ -138,9 +135,7 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
       <section className={styles.results}>
         <div className={styles.resultsBadge}>
           <img src="/assets/section-icon.svg" alt="" width={15} height={15} />
-          <h2>
-            Hasil Pencarian ({kategori === "bencana" ? "Peta Persebaran Bencana" : "Peta Persebaran Penyakit"})
-          </h2>
+          <h2>Hasil Pencarian</h2>
         </div>
 
         <div className={styles.tableCard}>
@@ -151,7 +146,7 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                 <span role="columnheader">Kabupaten/Kota</span>
                 <span role="columnheader">Kategori</span>
                 <span role="columnheader" className={styles.center}>
-                  Total {kategori === "bencana" ? "Kejadian" : "Kasus"}
+                  Total {kategori === "bencana" ? "Kejadian" : kategori === "penyakit" ? "Kasus" : "Kasus / Kejadian"}
                 </span>
                 <span role="columnheader" className={styles.center}>
                   Status
@@ -164,21 +159,14 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                 <p className={styles.emptyRow}>Tidak ada data yang cocok dengan filter ini.</p>
               ) : null}
               {items.map((row) => {
-                const terkendali = Boolean(row.is_terkendali);
                 const rendah = row.tingkat === "rendah";
                 const sedang = row.tingkat === "sedang";
                 return (
                   <div key={row.id} className={`${styles.row} ${styles.bodyRow}`} role="row">
                     <span className={styles.region} role="cell">
                       <span
-                        className={`${styles.regionDot} ${rendah && !terkendali ? styles.dotLow : ""}`}
-                        style={
-                          terkendali
-                            ? { background: "#15803d" }
-                            : sedang
-                              ? { background: "#f97316" }
-                              : undefined
-                        }
+                        className={`${styles.regionDot} ${rendah ? styles.dotLow : ""}`}
+                        style={sedang ? { background: "#eab308" } : undefined}
                       />
                       {row.wilayah}
                     </span>
@@ -195,14 +183,8 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                       {row.kategori_label ?? "-"}
                     </span>
                     <span
-                      className={`${styles.total} ${rendah && !terkendali ? styles.totalLow : ""} ${styles.center}`}
-                      style={
-                        terkendali
-                          ? { color: "#15803d" }
-                          : sedang
-                            ? { color: "#ea580c" }
-                            : undefined
-                      }
+                      className={`${styles.total} ${rendah ? styles.totalLow : ""} ${styles.center}`}
+                      style={sedang ? { color: "#ca8a04" } : undefined}
                       role="cell"
                     >
                       {angka(row.total_kasus)}
@@ -210,14 +192,8 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
                     </span>
                     <span className={styles.center} role="cell">
                       <span
-                        className={`${styles.statusBadge} ${rendah && !terkendali ? styles.statusLow : ""}`}
-                        style={
-                          terkendali
-                            ? { background: "#15803d", color: "#fff" }
-                            : sedang
-                              ? { background: "#f97316", color: "#fff" }
-                              : undefined
-                        }
+                        className={`${styles.statusBadge} ${rendah ? styles.statusLow : ""}`}
+                        style={sedang ? { background: "#ca8a04", color: "#fff" } : undefined}
                       >
                         {row.status}
                       </span>
@@ -245,7 +221,11 @@ export default async function PetaPage({ searchParams }: { searchParams: Promise
               <span className={styles.bullet}>•</span>
               <span className={styles.valid}>
                 <img src="/assets/verified-icon.svg" alt="" width={14.667} height={14} />
-                {kategori === "bencana" ? "Data Valid BNPB / BPBD" : "Data Valid Kemenkes RI"}
+                {kategori === "bencana"
+                  ? "Data Valid BNPB / BPBD"
+                  : kategori === "penyakit"
+                    ? "Data Valid Kemenkes RI"
+                    : "Data Valid Kemenkes RI & BNPB / BPBD"}
               </span>
             </div>
             <div className={styles.pager}>

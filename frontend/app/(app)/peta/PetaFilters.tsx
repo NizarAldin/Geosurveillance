@@ -1,57 +1,31 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
 import { useState } from "react";
-import type { Kategori, Tingkat } from "../../lib/types";
+import type { Kategori } from "../../lib/types";
 import styles from "./peta.module.css";
 
 type Props = {
   q: string;
-  kategori: Kategori;
-  jenis: string;
+  kategori?: Kategori;
   provinsi: string;
   kabupaten: string;
-  tingkat: Tingkat | "";
-  minKasus: string;
-  maxKasus: string;
-  jenisOptions: string[];
   provinsiOptions: string[];
   kabupatenOptions: string[];
 };
 
-const CASE_PRESETS = [
-  { id: "all", label: "Semua Jumlah Kasus", min: "", max: "" },
-  { id: "small", label: "Kecil (< 50)", min: "0", max: "49" },
-  { id: "medium", label: "Sedang (51 – 199)", min: "50", max: "200" },
-  { id: "large", label: "Besar (> 200)", min: "201", max: "" },
-  { id: "custom", label: "Rentang Kustom", min: "", max: "" },
-] as const;
-
-function detectPreset(min: string, max: string): string {
-  if (!min && !max) return "all";
-  if (min === "0" && max === "49") return "small";
-  if (min === "50" && max === "200") return "medium";
-  if (min === "201" && !max) return "large";
-  return "custom";
-}
-
 export default function PetaFilters(props: Props) {
+  const [kategori, setKategori] = useState<string>(props.kategori ?? "");
   const [provinsi, setProvinsi] = useState(props.provinsi);
   const [kabupaten, setKabupaten] = useState(props.kabupaten);
   const [kabupatenOptions, setKabupatenOptions] = useState(props.kabupatenOptions);
-  const [preset, setPreset] = useState(() => detectPreset(props.minKasus, props.maxKasus));
-  const [minKasus, setMinKasus] = useState(props.minKasus);
-  const [maxKasus, setMaxKasus] = useState(props.maxKasus);
-
-  const isDisaster = props.kategori === "bencana";
-  const unitLabel = isDisaster ? "kejadian" : "kasus";
 
   async function onProvinsiChange(value: string) {
     setProvinsi(value);
     setKabupaten("");
     try {
-      const params = new URLSearchParams({ kategori: props.kategori });
+      const params = new URLSearchParams();
+      if (kategori) params.set("kategori", kategori);
       if (value) params.set("provinsi", value);
       const response = await fetch(`/api/peta/opsi?${params.toString()}`);
       if (response.ok) {
@@ -62,48 +36,9 @@ export default function PetaFilters(props: Props) {
     }
   }
 
-  function onPresetChange(nextId: string) {
-    setPreset(nextId);
-    const found = CASE_PRESETS.find((p) => p.id === nextId);
-    if (found && nextId !== "custom") {
-      setMinKasus(found.min);
-      setMaxKasus(found.max);
-    }
-  }
-
   return (
     <div className={styles.filterSection}>
-      {/* Strictly separated map mode switcher: Penyakit OR Bencana, never both */}
-      <div className={styles.modeBar} role="tablist" aria-label="Pilih Peta Persebaran">
-        <Link
-          href="/peta?kategori=penyakit"
-          role="tab"
-          aria-selected={props.kategori === "penyakit"}
-          className={`${styles.modeTab} ${props.kategori === "penyakit" ? styles.modeTabActiveDisease : ""}`}
-        >
-          <span className={styles.modeDotDisease} />
-          <div>
-            <strong>Peta Persebaran Penyakit</strong>
-            <small>DBD, Malaria, ISPA, Campak &amp; lainnya</small>
-          </div>
-        </Link>
-        <Link
-          href="/peta?kategori=bencana"
-          role="tab"
-          aria-selected={props.kategori === "bencana"}
-          className={`${styles.modeTab} ${props.kategori === "bencana" ? styles.modeTabActiveDisaster : ""}`}
-        >
-          <span className={styles.modeDotDisaster} />
-          <div>
-            <strong>Peta Persebaran Bencana</strong>
-            <small>Banjir, Tanah Longsor, Gempa, Karhutla &amp; lainnya</small>
-          </div>
-        </Link>
-      </div>
-
       <form action="/peta" method="get" className={styles.filterForm} role="search">
-        <input type="hidden" name="kategori" value={props.kategori} />
-
         <div className={styles.search}>
           <label className={styles.searchField}>
             <svg className={styles.searchIcon} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -114,11 +49,7 @@ export default function PetaFilters(props: Props) {
               name="q"
               defaultValue={props.q}
               className={styles.searchInput}
-              placeholder={
-                isDisaster
-                  ? "Cari kecamatan, kabupaten, provinsi, atau jenis bencana..."
-                  : "Cari kecamatan, kabupaten, provinsi, atau jenis penyakit..."
-              }
+              placeholder="Cari Provinsi atau Kabupaten"
             />
           </label>
           <button type="submit" className={styles.searchButton}>
@@ -130,17 +61,14 @@ export default function PetaFilters(props: Props) {
         <div className={styles.filters}>
           <div className={styles.select}>
             <select
-              aria-label={isDisaster ? "Jenis Bencana" : "Jenis Penyakit"}
-              name="jenis"
-              defaultValue={props.jenis}
-              className={styles.selectMedium}
+              aria-label="Kategori"
+              name="kategori"
+              value={kategori}
+              onChange={(event) => setKategori(event.target.value)}
             >
-              <option value="">{isDisaster ? "Semua Jenis Bencana" : "Semua Jenis Penyakit"}</option>
-              {props.jenisOptions.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+              <option value="">Semua Kategori</option>
+              <option value="penyakit">Peta Persebaran Penyakit</option>
+              <option value="bencana">Peta Persebaran Bencana Alam</option>
             </select>
             <img src="/assets/select-arrow.svg" alt="" width={12} height={12} />
           </div>
@@ -152,7 +80,7 @@ export default function PetaFilters(props: Props) {
               value={provinsi}
               onChange={(event) => onProvinsiChange(event.target.value)}
             >
-              <option value="">Semua Provinsi</option>
+              <option value="">Provinsi</option>
               {props.provinsiOptions.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -169,7 +97,7 @@ export default function PetaFilters(props: Props) {
               value={kabupaten}
               onChange={(event) => setKabupaten(event.target.value)}
             >
-              <option value="">Semua Kabupaten</option>
+              <option value="">Kabupaten</option>
               {kabupatenOptions.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -179,69 +107,9 @@ export default function PetaFilters(props: Props) {
             <img src="/assets/select-arrow.svg" alt="" width={12} height={12} />
           </div>
 
-          <div className={styles.select}>
-            <select aria-label="Tingkat Risiko" name="tingkat" defaultValue={props.tingkat}>
-              <option value="">Semua Tingkat Risiko</option>
-              <option value="tinggi">Tinggi (&gt;200)</option>
-              <option value="sedang">Sedang (51–199)</option>
-              <option value="rendah">Rendah (&lt;50)</option>
-            </select>
-            <img src="/assets/select-arrow.svg" alt="" width={12} height={12} />
-          </div>
-
-          <div className={styles.select}>
-            <select
-              aria-label={`Ukuran Jumlah ${unitLabel}`}
-              value={preset}
-              onChange={(event) => onPresetChange(event.target.value)}
-            >
-              {CASE_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.id === "all" ? `Semua Jumlah (${unitLabel})` : p.label}
-                </option>
-              ))}
-            </select>
-            <img src="/assets/select-arrow.svg" alt="" width={12} height={12} />
-          </div>
-
-          {preset === "custom" ? (
-            <div className={styles.rangeGroup}>
-              <input
-                type="number"
-                min={0}
-                name="min_kasus"
-                value={minKasus}
-                onChange={(e) => setMinKasus(e.target.value)}
-                placeholder="Min"
-                className={styles.rangeInput}
-                aria-label={`Minimal ${unitLabel}`}
-              />
-              <span className={styles.rangeDash}>–</span>
-              <input
-                type="number"
-                min={0}
-                name="max_kasus"
-                value={maxKasus}
-                onChange={(e) => setMaxKasus(e.target.value)}
-                placeholder="Maks"
-                className={styles.rangeInput}
-                aria-label={`Maksimal ${unitLabel}`}
-              />
-            </div>
-          ) : (
-            <>
-              {minKasus ? <input type="hidden" name="min_kasus" value={minKasus} /> : null}
-              {maxKasus ? <input type="hidden" name="max_kasus" value={maxKasus} /> : null}
-            </>
-          )}
-
           <button type="submit" className={styles.apply}>
-            Terapkan Filter
+            Terapkan
           </button>
-
-          <Link href={`/peta?kategori=${props.kategori}`} className={styles.resetFilter}>
-            Reset
-          </Link>
         </div>
       </form>
     </div>

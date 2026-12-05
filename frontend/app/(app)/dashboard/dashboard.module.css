@@ -71,7 +71,8 @@
 }
 
 .createButton {
-  width: 200px;
+  width: 301px;
+  height: 46px;
   background: #0e682f;
   border-radius: 50px;
   color: #fff;
@@ -357,6 +358,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  height: 470px;
 }
 
 .widget {
@@ -368,6 +370,18 @@
   border: 1px solid #0e682f;
   border-radius: 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.activityWidget {
+  flex: 1;
+  min-height: 0;
+}
+
+.activityList {
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+  overflow-y: auto;
 }
 
 .widgetTitle {
@@ -1107,33 +1121,33 @@
 }
 
 .insightTitle {
-  font-size: 20px;
+  font-size: 25px;
   font-weight: 700;
-  color: #0b1c30;
+  color: #111827;
 }
 
 .insightSubtitle {
-  margin-top: 2px;
-  font-size: 13px;
-  color: #64748b;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #546574;
 }
 
 .insightMetaBar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: #fff;
-  border: 1px solid #cbd5e1;
+  background: #f0fdf4;
+  border: 1px solid #13653f;
   border-radius: 14px;
-  padding: 12px 18px;
-  margin-bottom: 16px;
+  padding: 10px 18px;
+  margin-bottom: 18px;
 }
 
 .insightMetaCell {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 0 14px;
-  border-right: 1px solid #e2e8f0;
+  gap: 4px;
+  padding: 2px 16px;
+  border-right: 1px solid #dce6e1;
 }
 
 .insightMetaCell:first-child {
@@ -1148,54 +1162,61 @@
 .insightMetaLabel {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
-  color: #64748b;
+  color: #546574;
 }
 
 .insightMetaValue {
   font-size: 13px;
-  font-weight: 700;
-  color: #0b1c30;
+  font-weight: 600;
+  color: #111827;
 }
 
 .insightTwoCol {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
 }
 
 .insightCard {
   background: #fff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #13653f;
   border-radius: 14px;
-  padding: 20px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
+}
+
+.insightCardHead {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dce6e1;
 }
 
 .insightCardTitle {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
-  color: #0b1c30;
+  color: #111827;
 }
 
 .insightCardSub {
-  font-size: 12px;
-  color: #64748b;
-  margin-top: 2px;
+  font-size: 11px;
+  color: #546574;
+  margin-top: 4px;
 }
 
 .barChart {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 18px;
   align-items: end;
-  height: 155px;
-  padding: 12px 8px 4px;
-  border-bottom: 1px solid #e2e8f0;
+  height: 170px;
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid #dce6e1;
+  background-image: linear-gradient(to bottom, transparent 47px, #dce6e1 48px);
+  background-size: 100% 48px;
 }
 
 .barCol {
@@ -1210,25 +1231,25 @@
 .barNum {
   font-size: 11px;
   font-weight: 700;
-  color: #0b1c30;
+  color: #111827;
 }
 
 .barPill {
-  width: 44px;
+  width: 69px;
   max-width: 100%;
-  border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(180deg, #16a34a 0%, #0e682f 100%);
+  border-radius: 6px;
+  background: #16a34a;
   min-height: 14px;
 }
 
 .barPillPeak {
-  background: linear-gradient(180deg, #15803d 0%, #064e3b 100%);
+  background: #13653f;
 }
 
 .barLabel {
   font-size: 11px;
-  color: #475569;
-  font-weight: 600;
+  color: #546574;
+  font-weight: 400;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -1236,38 +1257,43 @@
   max-width: 100%;
 }
 
+.barLabelPeak {
+  color: #13653f;
+  font-weight: 700;
+}
+
 .insightBarRow {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .insightBarLabel {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #0b1c30;
+  color: #111827;
   font-weight: 600;
 }
 
 .insightBarTrack {
-  height: 8px;
-  border-radius: 999px;
-  background: #e2e8f0;
+  height: 7px;
+  border-radius: 4px;
+  background: #f1f5f9;
   overflow: hidden;
 }
 
 .insightBarFill {
   height: 100%;
-  border-radius: 999px;
-  background: #0e682f;
+  border-radius: 4px;
+  background: #16a34a;
 }
 
 .insightFoot {
   font-size: 11px;
-  color: #64748b;
-  padding-top: 6px;
-  border-top: 1px solid #f1f5f9;
+  font-weight: 500;
+  color: #546574;
+  padding-top: 4px;
 }
 
 @media (max-width: 960px) {

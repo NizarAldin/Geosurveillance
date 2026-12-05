@@ -102,6 +102,21 @@ export type ProjectCase = {
   rekomendasi: string | null;
   is_propagated?: boolean;
   is_terkendali?: boolean;
+  id_kasus?: string | null;
+  kelurahan_desa?: string | null;
+  status_kasus?: string | null;
+  tgl_kirim?: string | null;
+  jenis_kiriman?: string | null;
+  pengirim?: string | null;
+  pemilik_faskes?: string | null;
+  desa?: string | null;
+  kecamatan?: string | null;
+  kab_kota?: string | null;
+  spesimen?: string | null;
+  jml?: number | null;
+  lab_uji?: string | null;
+  hasil?: string | null;
+  dibuat_oleh?: string | null;
 };
 
 export type ProsesPemodelanResult = {

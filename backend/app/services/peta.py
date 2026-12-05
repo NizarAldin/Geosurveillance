@@ -74,6 +74,15 @@ _TEMPLATE = {
 }
 
 
+def template_bawaan(kategori: str) -> dict:
+    """Teks bawaan per tingkat untuk satu kategori, untuk ditampilkan di halaman preferensi."""
+    hasil = {}
+    for tingkat in ("tinggi", "sedang", "rendah"):
+        peringatan, tindakan = _TEMPLATE[(kategori, tingkat)]
+        hasil[tingkat] = {"peringatan": peringatan, "tindakan": list(tindakan)}
+    return hasil
+
+
 def teks_template(kategori: str, tingkat: str, wilayah: str, jumlah_kasus: int, asal: str | None = None, jarak: float | None = None):
     """Susun (peringatan, daftar tindakan). Kalau titik hasil penyebaran, peringatan menyebut titik asalnya."""
     peringatan, tindakan = _TEMPLATE[(kategori, tingkat)]

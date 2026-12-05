@@ -159,7 +159,7 @@ def get_ringkasan(
 
 @router.get("/titik")
 def get_titik_peta(
-    kategori: KategoriProject = Query(default=KategoriProject.penyakit),
+    kategori: KategoriProject | None = Query(default=None),
     jenis: str | None = Query(default=None),
     provinsi: str | None = Query(default=None),
     kabupaten: str | None = Query(default=None),
@@ -203,7 +203,7 @@ def get_titik_peta(
         tingkat_ini = tingkat_titik(level, kasus)
         legenda[tingkat_ini] += 1
         project_ids_terfilter.add(project_id)
-        kat_val = kat.value if kat else kategori.value
+        kat_val = kat.value if kat else (kategori.value if kategori else "penyakit")
         rec_rows = rec_by_case.get(id_, [])
         if rec_rows:
             rekomendasi = {
@@ -234,7 +234,7 @@ def get_titik_peta(
         daftar_project = []
 
     return {
-        "kategori": kategori.value,
+        "kategori": kategori.value if kategori else None,
         "legenda": legenda,
         "total_titik": len(titik),
         "projects": [

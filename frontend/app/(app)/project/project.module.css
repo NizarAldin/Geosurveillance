@@ -131,10 +131,67 @@
   padding: 4px;
   background: transparent;
   border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.more:hover {
+  background: #f1f5f9;
 }
 
 .more img {
   display: block;
+}
+
+.menuWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menuDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 164px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menuItemDeactivate,
+.menuItemDelete {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menuItemDeactivate {
+  color: #64748b;
+}
+
+.menuItemDeactivate:hover {
+  background: #f1f5f9;
+}
+
+.menuItemDelete {
+  color: #dc2626;
+}
+
+.menuItemDelete:hover {
+  background: #fef2f2;
 }
 
 .thumb {
